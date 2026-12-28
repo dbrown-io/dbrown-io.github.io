@@ -4,125 +4,107 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>About · David Brown</title>
-<meta name="description" content="Freelance odd-jobs & maker near Richmond, UK, plus homelab, tutoring, 3D printing, rowing, and photography.">
+<meta name="description" content="Tech, theatre, dogs, rowing and photography.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="About · David Brown">
-<meta property="og:description" content="David Brown, fifteen, near Richmond: a self-hosted Proxmox homelab, backstage crew for school theatre, photography, and a full set of GCSEs.">
+<meta property="og:description" content="David Brown, fifteen: tech, stage lighting, dogs, rowing and photography.">
 <meta property="og:image" content="https://dbrown-io.github.io/social-preview.png">
 <meta property="og:url" content="https://dbrown-io.github.io/about.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="About · David Brown">
-<meta name="twitter:description" content="David Brown, fifteen, near Richmond: a self-hosted Proxmox homelab, backstage crew for school theatre, photography, and a full set of GCSEs.">
+<meta name="twitter:description" content="David Brown, fifteen: tech, stage lighting, dogs, rowing and photography.">
 <meta name="twitter:image" content="https://dbrown-io.github.io/social-preview.png">
-<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://dbrown-io.github.io/about.html">
-<link rel="stylesheet" href="styles.css?v=31">
-<script>addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt-in')});</script>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="styles.css?v=40">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
 
-<div class="wrap">
+<header class="bar">
+  <div class="dock glass">
+    <a class="me home glass" href="index.html"><img src="images/pop/face.webp" width="36" height="36" alt=""><span>Home</span></a>
+    <nav class="tabs glass" aria-label="Pages">
+      <a href="about.html" class="active" aria-current="page">About</a>
+      <a href="experience.html">Experience</a>
+      <a href="services.html">Services</a>
+      <a href="photography.html">Photography</a>
+    </nav>
+    <a class="ig glass" href="https://instagram.com/dbrown.io" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><path d="M17.5 6.5h.01"></path></svg><span>Instagram</span></a>
+  </div>
+</header>
 
-  <header>
-    <div class="header-text">
-      <a class="signature" href="index.html">hi, I'm David</a>
+<main>
+  <section class="hero dark hero--side" data-dark>
+    <img src="images/bw/laptop.webp" width="1040" height="1387" alt="" fetchpriority="high">
+    <div class="hero-text">
       <h1>About me</h1>
-      <p class="tagline">Homelab, theatre backstage, photography, and a lot of GCSEs.</p>
+      <p>Tech, theatre, dogs, rowing, and a lot of GCSEs.</p>
     </div>
-    <div class="profile-wrap">
-      <div class="profile-card">
-        <div class="profile-tape"></div>
-        <img class="profile-photo" src="profile.webp" alt="David Brown">
-        <a class="profile-ig" href="https://instagram.com/dbrown.io" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-          @dbrown.io
-        </a>
+  </section>
+
+  <p class="intro wrap">I&rsquo;m fifteen and I like working with my hands. I do lighting and tech for school shows, cox for a rowing club, and look after other people&rsquo;s dogs. After school it&rsquo;s engineering or medicine. I haven&rsquo;t picked yet.</p>
+
+  <section class="wrap">
+    <h2>Skills</h2>
+    <ul class="skills">
+      <li>SolidWorks</li>
+      <li>PC repair</li>
+      <li>Stage lighting</li>
+      <li>Dog care</li>
+      <li>3D design</li>
+      <li>Photography</li>
+      <li>Customer service</li>
+      <li>Video editing</li>
+      <li>Marketing</li>
+      <li>Theatre tech</li>
+      <li>French</li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <h2>Projects</h2>
+    <div class="projects">
+      <details class="tile project  rise">
+        <summary>
+          <img class="rig" src="images/bw/rig.webp" width="1000" height="933" loading="lazy" decoding="async" alt="The homelab: a shut laptop on its edge in two printed brackets, with a fan, a network switch and a charger">
+          <h3>Homelab</h3>
+          <span class="teaser">An old MacBook Pro that&rsquo;s going to be a home server. The stand is designed, the rest is next.</span>
+          <svg class="plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
+        </summary>
+        <p>It isn&rsquo;t built yet. I want to run things myself instead of paying for them. I&rsquo;ve designed the two brackets that hold it up, one with a fan mount, and the CAD files are in the <a class="link" href="https://github.com/dbrown-io/homelab" target="_blank" rel="noopener">repo</a>.</p>
+      </details>
+      <details class="tile project dark photo rise">
+        <summary>
+          <img src="images/pop/sacre-coeur-1200.webp" srcset="images/pop/sacre-coeur-1200.webp 1200w, images/pop/sacre-coeur-700.webp 700w" sizes="(max-width: 820px) 100vw, 600px" width="1200" height="1600" alt="The domes of the Sacr&eacute;-C&oelig;ur, Paris, photographed by David" loading="lazy" decoding="async">
+          <h3>Photography</h3>
+          <span class="teaser">Dogs, cities and planes.</span>
+          <svg class="plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
+        </summary>
+        <p>I shoot the dogs I look after, and wherever I end up travelling. <a class="link" href="photography.html">See the gallery &rarr;</a></p>
+      </details>
+    </div>
+  </section>
+
+  <section class="contact dark" data-dark>
+    <img class="day" src="images/pop/bonnie-day-1143.webp" srcset="images/pop/bonnie-day-1143.webp 1143w, images/pop/bonnie-day-600.webp 600w" sizes="(max-width: 820px) 100vw, 560px" width="1143" height="1600" style="object-position:50% 35%" alt="" loading="lazy" decoding="async">
+    <div class="hero-text rise">
+      <h2>Want to talk about any of this?</h2>
+      <p>Ask me about the photos, the brackets, or a job you need doing.</p>
+      <div class="actions">
+        <a class="btn" href="https://instagram.com/dbrown.io" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><path d="M17.5 6.5h.01"></path></svg>Message me on Instagram</a>
+        <a class="btn btn--glass" href="services.html#book">Book a job instead</a>
       </div>
     </div>
-  </header>
+  </section>
+</main>
 
-  <nav class="tabs">
-    <a href="about.html" class="active">About</a>
-    <a href="experience.html">Experience</a>
-    <a href="services.html">Services</a>
-    <a href="photography.html">Photography</a>
-  </nav>
+<footer class="dark" data-dark>David Brown</footer>
 
-  <p class="home-intro">A fifteen-year-old with a passion for tech, theatre, and science. I run my own homelab, I'm part of the backstage crew for school theatre productions, and I'm exploring my interest in medicine alongside it all.</p>
-
-  <div class="section-label">SKILLS</div>
-  <div class="skill-tags">
-    <span class="skill-tag">Proxmox</span>
-    <span class="skill-tag">Networking</span>
-    <span class="skill-tag">n8n</span>
-    <span class="skill-tag">API integrations</span>
-    <span class="skill-tag">Linux / terminal</span>
-    <span class="skill-tag">3D design &amp; printing</span>
-    <span class="skill-tag">Photography</span>
-    <span class="skill-tag">Customer service</span>
-  </div>
-
-  <div class="section-label" style="margin-top: 40px;">PROJECTS</div>
-  <div class="projects">
-
-    <details class="project" style="--accent: var(--t-wash);">
-      <summary>
-        <div class="tape" style="background: var(--t-wash);"></div>
-        <img class="project-thumb" src="images/homelab.jpg" alt="David's homelab setup">
-        <div class="project-summary">
-          <div class="project-title">Homelab</div>
-          <p class="project-teaser">A 2016 MacBook Pro running Proxmox, slowly turning into more self-hosted services than I probably need.</p>
-        </div>
-        <svg class="project-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-      </summary>
-      <div class="project-detail">
-        <p>Started it to stop paying for cloud services I could just run myself. It's grown into a small stack of self-hosted apps, a proper home network setup, and n8n automations that handle stuff I used to do by hand. Build notes, the hardware list and the CAD files are in the <a class="strip-inline-link" href="https://github.com/dbrown-io/homelab" target="_blank" rel="noopener">repo</a>, and there's a fuller write-up on the <a class="strip-inline-link" href="experience.html">Experience</a> page.</p>
-      </div>
-    </details>
-
-    <details class="project" style="--accent: var(--t-print);">
-      <summary>
-        <div class="tape" style="background: var(--t-print);"></div>
-        <img class="project-thumb" src="images/city-ba-plane.webp" alt="Photography by David, a plane on the runway">
-        <div class="project-summary">
-          <div class="project-title">Photography</div>
-          <p class="project-teaser">Dog photo shoots, people shoots, and whatever else I point a camera at.</p>
-        </div>
-        <svg class="project-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-      </summary>
-      <div class="project-detail">
-        <p>Dog shoots and travel photos are up now; people shoots are what I'm working on next. <a class="strip-inline-link" href="photography.html">See the gallery &rarr;</a></p>
-      </div>
-    </details>
-
-  </div>
-
-  <div class="contact">
-    <div class="contact-title">Want to talk about any of this?</div>
-    <p class="contact-desc">Questions about the homelab, the photography, or booking me for a job all land in the same place.</p>
-    <div class="contact-actions">
-      <a class="contact-btn" href="https://instagram.com/dbrown.io" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-        Message me on Instagram
-      </a>
-      <a class="contact-btn contact-btn--ghost" href="services.html#book">Book a job instead</a>
-    </div>
-  </div>
-
-  <footer>
-    <span class="loc">NEAR RICHMOND, UK</span>
-  </footer>
-
-</div>
-
-<script src="nav.js?v=4" defer></script>
-<script src="motion.js?v=4" defer></script>
-<script src="contact.js?v=9" defer></script>
+<script src="site.js?v=40" defer></script>
+<script src="pages.js?v=40" defer></script>
 </body>
 </html>

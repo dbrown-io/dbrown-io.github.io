@@ -14,15 +14,21 @@
   }
   // Each service ticket links here as ?job=<key>, so the visitor arrives with
   // their job already picked instead of the first option by default.
-  var wanted = new URLSearchParams(location.search).get('job');
   var picker = form.querySelector('select[name="job"]');
-  if (wanted && picker) {
+  function pick(search) {
+    var wanted = new URLSearchParams(search).get('job');
+    if (!wanted || !picker) return;
     Array.prototype.forEach.call(picker.options, function (opt) {
       if (opt.getAttribute('data-job') === wanted) picker.value = opt.value;
     });
     // Show that the job was filled in for them (styles.css, .is-picked).
+    picker.closest('.field').classList.remove('is-picked');
+    void picker.offsetWidth;
     if (picker.value) picker.closest('.field').classList.add('is-picked');
   }
+  pick(location.search);
+  document.addEventListener('page:show', function (e) { pick(e.detail.url.search); });
+  document.addEventListener('page:ready', function (e) { pick(e.detail.url.search); });
 
   // The Instagram link is printed directly under the form, so a failure
   // points at it rather than repeating it.

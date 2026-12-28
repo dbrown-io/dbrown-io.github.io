@@ -1,1871 +1,824 @@
-  /* Fonts are served from this site rather than Google's, so they load on
-     networks that block fonts.googleapis.com and the page makes no request to
-     a third party. Latin subset only, which covers every character on the
-     site (Sacré-Cœur included). Licences sit next to the files in fonts/. */
-  @font-face {
-    font-family: 'Inter';
-    font-style: normal;
-    font-weight: 400 600;
-    font-display: swap;
-    src: url('fonts/inter-latin.woff2') format('woff2');
-  }
-  @font-face {
-    font-family: 'Space Grotesk';
-    font-style: normal;
-    font-weight: 500 700;
-    font-display: swap;
-    src: url('fonts/space-grotesk-latin.woff2') format('woff2');
-  }
-  @font-face {
-    font-family: 'IBM Plex Mono';
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url('fonts/ibm-plex-mono-400-latin.woff2') format('woff2');
-  }
-  @font-face {
-    font-family: 'IBM Plex Mono';
-    font-style: normal;
-    font-weight: 500;
-    font-display: swap;
-    src: url('fonts/ibm-plex-mono-500-latin.woff2') format('woff2');
-  }
-  @font-face {
-    font-family: 'Caveat';
-    font-style: normal;
-    font-weight: 600;
-    font-display: swap;
-    src: url('fonts/caveat-latin.woff2') format('woff2');
-  }
+/* Inter for everything, or the system face on Apple devices, which is the same
+   shape and costs nothing to load. Served from here; its licence
+   sits beside it in fonts/. */
+@font-face { font-family: 'Inter'; font-weight: 400 600; font-display: swap; src: url('fonts/inter-site.woff2') format('woff2'); }
 
+/* Black, white and grey. .dark flips the tokens for anything on black.
+   --dim is 5.6:1 on --tile and 9:1 on black; --edge, for control outlines, is
+   over 4:1 on both. */
+:root {
+  color-scheme: light;
+  --bg: #fff;
+  --tile: #f4f4f4;
+  --fg: #000;
+  --dim: #5f5f5f;
+  --line: #d9d9d9;
+  --edge: #767676;
+  --gut: clamp(18px, 4vw, 40px);
+  --page: 1240px;
+  --gap: clamp(72px, 11vw, 150px);
+
+  /* The only three curves. Spring overshoots about 4% (lifts, arrivals),
+     bounce about 16% (pops), out not at all (fades, folds). */
+  --e-spring: cubic-bezier(.2, .8, .2, 1.12);
+  --e-bounce: cubic-bezier(.2, .8, .2, 1.45);
+  --e-out: cubic-bezier(.2, .8, .2, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
   :root {
-    --paper: #f3efe6;
-    --card: #fffdf7;
-    --ink: #2b2a26;
-    /* Text colours are contrast-checked against both --paper and --card:
-       --ink-dim 5.8:1 / 6.6:1, --ink-faint 4.7:1 / 5.3:1 (WCAG AA at any size). */
-    --ink-dim: #615c4b;
-    --ink-faint: #6f6a5b;
-    --line: #ddd8ca;
-    /* Background texture only - never used for text, so it stays near-invisible. */
-    --dot: #dcd6c6;
-    /* Form control borders carry meaning, so they need the 3:1 non-text bar
-       --line cannot meet: 3.68:1 on --card, 3.26:1 on --paper. */
-    --line-strong: #8d8370;
-
-    /* Tape/accent swatches. Decorative surfaces, so they stay bright;
-       --terra-text is the readable counterpart for terracotta *text*. */
-    --t-print: #a78bd6;
-    --t-wash:  #3fc7dc;
-    --t-garden:#6fb88f;
-    --t-pc:    #5b9dd9;
-    --t-tutor: #f0b94c;
-    --t-terra: #e8785c;
-    --terra-text: #b3492f;
-
-    /* Motion curves. Every transition and animation on the site uses one of
-       these three; do not add a fourth. --e-spring settles with about 4%
-       overshoot (lifts, the tab pill, chevrons), --e-bounce with about 16%
-       (pops: a button let go, a timeline dot filling), --e-out has no
-       overshoot (fades, folds, the landing keyframes, which key their own
-       bounce). The springs are damped-spring samples in linear(); browsers
-       without linear() get the cubic-bezier stand-ins below. */
-    --e-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
-    --e-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-    --e-out: cubic-bezier(0.2, 0.75, 0.25, 1);
-  }
-
-  @supports (transition-timing-function: linear(0, 1)) {
-    :root {
-      --e-spring: linear(0, 0.036, 0.126, 0.245, 0.375, 0.503, 0.622, 0.726, 0.814, 0.884, 0.939, 0.979, 1.007, 1.025, 1.035, 1.039, 1.04, 1.037, 1.033, 1.028, 1.023, 1.018, 1.013, 1.009, 1.006, 1.004, 1.002, 1, 0.999, 0.999, 1);
-      --e-bounce: linear(0, 0.073, 0.248, 0.466, 0.683, 0.869, 1.011, 1.102, 1.149, 1.16, 1.145, 1.115, 1.08, 1.046, 1.017, 0.996, 0.982, 0.976, 0.975, 0.977, 0.982, 0.988, 0.993, 0.998, 1.001, 1.003, 1.004, 1.004, 1.004, 1.003, 1);
-    }
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    background-color: var(--paper);
-    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
-    background-size: 30px 30px;
-    color: var(--ink);
-    font-family: 'Inter', system-ui, sans-serif;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-    min-height: 100vh;
-  }
-
-  .wrap {
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 72px 22px 70px;
-  }
-
-  header {
-    margin-bottom: 0;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 20px;
-  }
-
-  .header-text { flex: 1; min-width: 0; }
-
-  .profile-wrap {
-    width: 128px;
-    flex-shrink: 0;
-    order: 2;
-    --tilt: 5deg;
-    animation: land 0.7s var(--e-out) both;
-  }
-
-  .profile-card {
-    position: relative;
-    transform: rotate(-3deg);
-  }
-
-  .profile-tape {
-    position: absolute;
-    top: -12px;
-    left: 50%;
-    transform: translateX(-50%) rotate(-4deg);
-    width: 56px;
-    height: 24px;
-    background: var(--t-terra);
-    opacity: 0.9;
-    border-radius: 2px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.12);
-    z-index: 2;
-  }
-
-  .profile-photo {
-    width: 100%;
-    height: 128px;
-    object-fit: cover;
-    border-radius: 10px 10px 0 0;
-    border: 3px solid var(--card);
-    border-bottom: none;
-    outline: 1px solid var(--line);
-    filter: grayscale(1) contrast(1.05);
-    display: block;
-  }
-
-  .profile-ig {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    background: var(--ink);
-    color: var(--paper);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 12.5px;
-    padding: 8px 0;
-    /* A thumb needs 44px of height here; the label alone gave about 30. */
-    min-height: 44px;
-    border: 3px solid var(--card);
-    border-top: none;
-    border-radius: 0 0 8px 8px;
-    box-shadow: 0 8px 18px -10px rgba(43,42,38,0.4);
-    transition: opacity 0.15s var(--e-out);
-  }
-
-  .profile-ig:hover { opacity: 0.85; }
-
-  /* motion.js lets the photo be grabbed and flicked; it springs back. A
-     vertical swipe on a phone still scrolls the page. */
-  .profile-card.is-flickable .profile-photo {
-    cursor: grab;
-    touch-action: pan-y;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  .profile-card.is-held .profile-photo { cursor: grabbing; }
-  .profile-ig svg { width: 13px; height: 13px; }
-
-  .signature {
-    font-family: 'Caveat', cursive;
-    font-size: 22px;
-    color: var(--terra-text);
-    text-decoration: none;
-    transform: rotate(-2deg);
-    display: inline-block;
-    /* 6px of padding each way brings the tap area to 44px; the negative
-       margins keep the header where it was. */
-    padding-block: 6px;
-    margin: -6px 0 -4px;
-    animation: fadeUp 0.5s var(--e-out) both;
-    transition: opacity 0.15s var(--e-out);
-  }
-
-  a.signature:hover { opacity: 0.75; }
-
-  h1 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 42px;
-    letter-spacing: -0.01em;
-    margin-bottom: 12px;
-    animation: fadeUp 0.5s var(--e-out) 0.05s both;
-  }
-
-  .tagline {
-    color: var(--ink-dim);
-    font-size: 15.5px;
-    max-width: 420px;
-    animation: fadeUp 0.5s var(--e-out) 0.1s both;
-  }
-
-  .tagline strong { color: var(--ink); font-weight: 600; }
-
-  .routes + .home-intro { margin-top: 26px; }
-
-  .routes + .section-label,
-  .home-intro + .section-label,
-  .home-intro + .timeline { margin-top: 44px; }
-
-  .section-label {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-    margin-bottom: 18px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  /* The rule draws across from the label as it scrolls in (motion.js sets
-     --p); without the script it is simply full width. */
-  .section-label::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--line);
-    transform: scaleX(var(--p, 1));
-    transform-origin: left center;
-  }
-
-  .tickets {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 26px 20px;
-  }
-
-  /* An odd count leaves the last ticket alone in its row; let it take the
-     full width rather than sit beside a gap. */
-  .tickets .ticket:last-child:nth-child(odd) { grid-column: 1 / -1; }
-
-  @media (max-width: 640px) {
-    .tickets { grid-template-columns: 1fr; }
-  }
-
-  .ticket {
-    position: relative;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    padding: 20px 20px 20px 24px;
-    box-shadow: 0 3px 0 var(--line), 0 10px 22px -14px rgba(43,42,38,0.35);
-    animation: land 0.7s var(--e-out) both;
-    transition: translate 0.4s var(--e-spring), rotate 0.4s var(--e-spring), box-shadow 0.25s var(--e-out);
-    display: flex;
-    flex-direction: column;
-  }
-
-  .ticket-bottom { margin-top: auto; }
-
-  /* perforated left edge */
-  .ticket::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 1px;
-    background-image: linear-gradient(var(--line) 60%, transparent 0%);
-    background-size: 1px 8px;
-    background-repeat: repeat-y;
-  }
-
-  /* tape swatch */
-  .tape {
-    position: absolute;
-    top: -10px;
-    left: 18px;
-    width: 46px;
-    height: 22px;
-    background: var(--accent);
-    opacity: 0.9;
-    transform: rotate(-3deg);
-    border-radius: 2px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.12);
-  }
-
-  .ticket-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 8px;
-  }
-
-  .ticket-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .icon {
-    width: 30px;
-    height: 30px;
-    border-radius: 7px;
-    background: color-mix(in srgb, var(--accent) 16%, #fff);
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    /* 45%, not 70%: at 70% the tutor and wash icons sat at 2.77:1 and 3.02:1
-       against their own tinted fill, under the 3:1 non-text bar. */
-    color: color-mix(in srgb, var(--accent) 45%, #2b2a26);
-  }
-
-  .icon svg { width: 15px; height: 15px; }
-
-  .ticket-title {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 15px;
-    line-height: 1.3;
-  }
-
-  /* The title is the ticket's link to the form; its ::after stretches over
-     the whole ticket so the card is the tap target, not just the words. */
-  .ticket-link { color: inherit; text-decoration: none; }
-  .ticket-link::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 4px;
-  }
-  .ticket-link:hover { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
-  .ticket-link:focus-visible { outline: none; }
-  .ticket-link:focus-visible::after { outline: 2px solid var(--terra-text); outline-offset: 3px; }
-
-  .home-services .ticket { padding: 18px 16px 18px 20px; }
-  .home-services .ticket-head { gap: 9px; }
-
-  .ticket-desc {
-    color: var(--ink-dim);
-    font-size: 13.5px;
-    margin: 10px 0 16px;
-  }
-
-  .ticket-bottom {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .stub-line {
-    flex: 1;
-    height: 0;
-    border-top: 1px dashed var(--line);
-    margin-right: 12px;
-  }
-
-  .price {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 13px;
-    font-weight: 500;
-    /* 45%, not 65%: at 65% all six accents fell between 3.14:1 and 4.36:1
-       against the badge fill, under the 4.5:1 bar for 13px text. */
-    color: color-mix(in srgb, var(--accent) 45%, #2b2a26);
-    background: color-mix(in srgb, var(--accent) 12%, #fff);
-    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
-    padding: 3px 9px;
-    border-radius: 100px;
-    white-space: nowrap;
-  }
-
-  footer {
-    margin-top: 56px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 16px;
-    animation: fadeUp 0.5s var(--e-out) 0.3s both;
-  }
-
-  .loc {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    color: var(--ink-faint);
-  }
-
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--ink);
-    color: var(--paper);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 14px;
-    padding: 11px 18px;
-    min-height: 44px;
-    border-radius: 100px;
-    transition: translate 0.3s var(--e-spring), scale 0.4s var(--e-bounce);
-  }
-
-  .btn:hover { translate: 0 -1px; }
-  /* Pressed in quickly, let go with a pop: the press is the event it confirms. */
-  .btn:active { scale: 0.96; transition-duration: 0.08s; }
-  .btn svg { width: 15px; height: 15px; }
-
-
-  .home-cta {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-top: 22px;
-    animation: fadeUp 0.5s var(--e-out) 0.15s both;
-  }
-
-  .home-cta + .section-label { margin-top: 44px; }
-
-  .home-services {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    margin-top: 0;
-  }
-
-  @media (max-width: 640px) {
-    .home-services { grid-template-columns: 1fr; }
-  }
-
-  /* Block-level, so the 14px link padding does move it here: the margin
-     gives most of the old 20px gap back. */
-  .see-all {
-    display: inline-block;
-    margin-top: 6px;
-  }
-
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  /* Cards are paper, so they arrive the way paper does: dropped from a little
-     above, tilted, then settling flat with a small bounce. --tilt is the angle
-     each one comes in at; neighbours alternate so a row never lands in step.
-     motion.js holds back the cards below the fold until they are scrolled to. */
-  /* It falls through air, so it drifts: each card starts a little to one
-     side (--drift, against its tilt) and a little nearer (scale), slides
-     back under itself as it drops, and settles. */
-  @keyframes land {
-    0% { opacity: 0; transform: translate(var(--drift, 0px), -26px) rotate(var(--tilt)) scale(1.05); }
-    45% { opacity: 1; transform: translate(calc(var(--drift, 0px) * -0.15), 3px) rotate(calc(var(--tilt) * -0.25)) scale(1); }
-    75% { transform: translate(0, -1px) rotate(calc(var(--tilt) * 0.08)); }
-    100% { opacity: 1; transform: none; }
-  }
-
-  .ticket, .route, .record, .project, .contact, .facts { --tilt: -1.6deg; --lean: -0.5deg; --drift: 12px; }
-  .ticket:nth-child(even), .route:nth-child(even), .project:nth-child(even), .record:nth-of-type(even) { --tilt: 1.4deg; --lean: 0.5deg; --drift: -11px; }
-  .ticket:nth-child(3n) { --tilt: -0.8deg; --drift: 7px; }
-  .contact, .facts { --tilt: -0.6deg; --drift: 4px; }
-
-  /* Held back by motion.js until scrolled into view. */
-  .land-wait { animation: none !important; opacity: 0; }
-
-  /* Hover lifts a card off the desk and the tape starts to peel. Done with the
-     translate and rotate properties so it adds to the landing transform rather
-     than fighting it. */
-  /* A touch screen keeps :hover on whatever was last tapped, which left a
-     tapped card lifted and leaning. Pointer hover lifts; keyboard focus
-     lifts everywhere. */
-  .ticket:focus-within {
-    translate: 0 -3px;
-    rotate: var(--lean);
-    box-shadow: 0 6px 0 var(--line), 0 18px 30px -16px rgba(43,42,38,0.45);
-  }
-  @media (hover: hover) {
-    .ticket:hover {
-      translate: 0 -3px;
-      rotate: var(--lean);
-      box-shadow: 0 6px 0 var(--line), 0 18px 30px -16px rgba(43,42,38,0.45);
-    }
-  }
-  .tape { transition: translate 0.4s var(--e-spring), rotate 0.4s var(--e-spring); }
-  .ticket:focus-within .tape { translate: 0 -2px; rotate: -4deg; }
-  @media (hover: hover) {
-    .ticket:hover .tape,
-    .project:hover .tape { translate: 0 -2px; rotate: -4deg; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    * { animation: none !important; transition: none !important; }
-    /* * does not reach pseudo-elements, and this one animates a height. */
-    .project::details-content { transition: none !important; }
-  }
-
-  @media (max-width: 480px) {
-    h1 { font-size: 33px; }
-    .wrap { padding: 56px 16px 50px; }
-    .profile-wrap { width: 96px; }
-    .profile-photo { height: 96px; }
-  }
-
-  nav.tabs {
-    position: relative;
-    display: flex;
-    width: fit-content;
-    gap: 2px;
-    margin-top: 28px;
-    margin-bottom: 44px;
-    padding: 3px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 100px;
-    animation: fadeUp 0.5s var(--e-out) 0.15s both;
-  }
-
-  nav.tabs a {
-    position: relative;
-    z-index: 1;
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 600;
-    font-size: 13px;
-    letter-spacing: -0.005em;
-    text-decoration: none;
-    color: var(--ink-dim);
-    background: transparent;
-    white-space: nowrap;
-    padding: 6px 13px;
-    border-radius: 100px;
-    border: 1px solid transparent;
-    transition: color 0.15s var(--e-out), background 0.15s var(--e-out);
-  }
-
-  nav.tabs a:hover { color: var(--ink); }
-
-  nav.tabs a.active {
-    color: var(--paper);
-    background: var(--ink);
-  }
-
-  nav.tabs a.active:hover { color: var(--paper); }
-
-  /* The pill spans the whole nav and is clipped down to the active tab, so
-     moving it animates paint, not layout. nav.js sets its two edges; the edge
-     on the side it is heading leads and the other follows a beat later, so it
-     stretches across like a drop rather than sliding stiffly. Without
-     @property the edges cannot animate and the pill simply jumps. */
-  @property --tab-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
-  @property --tab-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
-
-  .tab-indicator {
-    position: absolute;
-    top: 3px;
-    bottom: 3px;
-    left: 0;
-    right: 0;
-    background: var(--ink);
-    z-index: 0;
-    pointer-events: none;
-    clip-path: inset(0 calc(100% - var(--tab-r)) 0 var(--tab-l) round 100px);
-    transition: --tab-l 0.32s var(--e-spring), --tab-r 0.32s var(--e-spring);
-  }
-  nav.tabs[data-dir="right"] .tab-indicator {
-    transition: --tab-r 0.26s var(--e-spring), --tab-l 0.34s var(--e-spring) 0.05s;
-  }
-  nav.tabs[data-dir="left"] .tab-indicator {
-    transition: --tab-l 0.26s var(--e-spring), --tab-r 0.34s var(--e-spring) 0.05s;
-  }
-
-  /* once JS is driving the indicator, let it own the pill so the two don't double up */
-  nav.tabs.js-ready a.active { background: transparent; }
-
-  .home-intro {
-    color: var(--ink);
-    font-size: 15px;
-    line-height: 1.7;
-    max-width: 56ch;
-    margin-top: 0;
-    animation: fadeUp 0.5s var(--e-out) 0.1s both;
-  }
-
-  /* motion.js wraps each word of an intro in .w and sets --p on the paragraph
-     as it scrolls up: the words ink in one after another, from --ink-faint to
-     --ink. --ink-faint already passes AA, so the line is readable at every
-     point on the way. */
-  .home-intro .w {
-    --lit: clamp(0, calc(var(--p, 1) * (var(--n) + 4) - var(--i)), 1);
-    color: color-mix(in srgb, var(--ink) calc(var(--lit) * 100%), var(--ink-faint));
-  }
-
-  .strips {
-    display: flex;
-    flex-direction: column;
-    gap: 26px;
-    margin-top: 30px;
-  }
-
-  .strip {
-    position: relative;
-    display: flex;
-    align-items: flex-start;
-    gap: 18px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    padding: 20px 20px 20px 24px;
-    box-shadow: 0 3px 0 var(--line), 0 10px 22px -14px rgba(43,42,38,0.35);
-    animation: fadeUp 0.45s var(--e-out) both;
-  }
-
-
-  .strip::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 1px;
-    background-image: linear-gradient(var(--line) 60%, transparent 0%);
-    background-size: 1px 8px;
-    background-repeat: repeat-y;
-  }
-
-  .strip-photos {
-    flex-shrink: 0;
-    display: flex;
-    gap: 6px;
-    margin-top: 2px;
-  }
-
-  .strip-photos img {
-    width: 76px;
-    height: 76px;
-    object-fit: cover;
-    border-radius: 8px;
-    outline: 1px solid var(--line);
-    display: block;
-  }
-
-  .strip-text { flex: 1; min-width: 0; }
-
-  .strip-title {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 16px;
-    margin-bottom: 6px;
-  }
-
-  .strip-desc {
-    color: var(--ink-dim);
-    font-size: 13.5px;
-    line-height: 1.6;
-  }
-
-  .strip-inline-link {
-    color: var(--ink);
-    text-decoration: underline;
-    /* --line-strong, not --line: the link colour is only 2.15:1 against the
-       --ink-dim text around it, so the underline is what marks it as a link
-       and has to be findable (3.26:1 on --paper). */
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 2px;
-    /* Vertical padding on an inline link grows the tap area without moving
-       the line it sits in. */
-    padding-block: 14px;
-    transition: text-decoration-color 0.15s var(--e-out);
-  }
-
-  .strip-inline-link:hover { text-decoration-color: var(--ink); }
-  /* Pull the ring back in from the padded tap area so it hugs the words
-     rather than overlapping the lines above and below. */
-  .strip-inline-link:focus-visible { outline-offset: -11px; }
-  .see-all:focus-visible { outline-offset: -10px; }
-
-  @media (max-width: 480px) {
-    .strip { flex-direction: column; }
-    .strip-photos img { width: 64px; height: 64px; }
-  }
-
-  .skill-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-  }
-
-  .projects {
-    display: flex;
-    flex-direction: column;
-    gap: 26px;
-    margin-top: 18px;
-  }
-
-  .project {
-    position: relative;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    box-shadow: 0 3px 0 var(--line), 0 10px 22px -14px rgba(43,42,38,0.35);
-    animation: land 0.7s var(--e-out) both;
-    transition: translate 0.4s var(--e-spring), rotate 0.4s var(--e-spring), box-shadow 0.25s var(--e-out);
-  }
-
-  @media (hover: hover) {
-    .project:hover {
-      translate: 0 -3px;
-      rotate: var(--lean);
-      box-shadow: 0 6px 0 var(--line), 0 18px 32px -16px rgba(43,42,38,0.45);
-    }
-  }
-
-  .project::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 1px;
-    background-image: linear-gradient(var(--line) 60%, transparent 0%);
-    background-size: 1px 8px;
-    background-repeat: repeat-y;
-  }
-
-  .project > summary {
-    cursor: pointer;
-    list-style: none;
-    display: flex;
-    align-items: flex-start;
-    gap: 18px;
-    padding: 20px 20px 20px 24px;
-  }
-
-  .project > summary::-webkit-details-marker { display: none; }
-  .project > summary::marker { content: ''; }
-
-  .project-thumb {
-    width: 76px;
-    height: 76px;
-    object-fit: cover;
-    border-radius: 8px;
-    outline: 1px solid var(--line);
-    flex-shrink: 0;
-    display: block;
-  }
-
-  .project-summary { flex: 1; min-width: 0; }
-
-  .project-title {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 16px;
-    margin-bottom: 6px;
-  }
-
-  .project-teaser {
-    color: var(--ink-dim);
-    font-size: 13.5px;
-    line-height: 1.6;
-  }
-
-  .project-chevron {
-    width: 16px;
-    height: 16px;
-    flex-shrink: 0;
-    margin-top: 4px;
-    color: var(--ink-faint);
-    transition: transform 0.4s var(--e-spring);
-  }
-
-  .project[open] .project-chevron { transform: rotate(180deg); }
-
-  /* Opening a project unfolds it rather than snapping: the height grows and
-     the text settles in just behind it. Browsers without ::details-content
-     open it at once, as before. */
-  .project { interpolate-size: allow-keywords; }
-  .project::details-content {
-    block-size: 0;
-    overflow-y: clip;
-    transition: block-size 0.35s var(--e-out), content-visibility 0.35s allow-discrete;
-  }
-  .project[open]::details-content { block-size: auto; }
-  .project[open] .project-detail p { animation: fold-in 0.4s var(--e-out) 0.06s backwards; }
-  @keyframes fold-in {
-    from { opacity: 0; translate: 0 -6px; }
-  }
-
-  .project-detail {
-    padding: 0 20px 22px 118px;
-    margin-top: -4px;
-  }
-
-  .project-detail p {
-    color: var(--ink);
-    font-size: 13.5px;
-    line-height: 1.65;
-    border-top: 1px dashed var(--line);
-    padding-top: 14px;
-  }
-
-  @media (max-width: 480px) {
-    .project-thumb { width: 60px; height: 60px; }
-    .project > summary { padding: 16px 16px 16px 20px; gap: 14px; }
-    .project-detail { padding: 0 16px 18px 20px; }
-  }
-
-  .back-link {
-    display: inline-block;
-    margin-top: 40px;
-    color: var(--ink-dim);
-    font-size: 13.5px;
-    text-decoration: none;
-  }
-
-  .back-link:hover { color: var(--ink); }
-
-  .photo-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 12px;
-    margin-top: 16px;
-  }
-
-  .photo-grid .photo {
-    display: block;
-    border-radius: 8px;
-    /* The thumbnail scales on hover; without this the corners spill past it. */
-    overflow: hidden;
-  }
-
-  .photo-grid img {
-    width: 100%;
-    /* The width/height attributes on each img set a fixed 600px height,
-       which beats aspect-ratio; auto lets the square ratio take over. */
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: 8px;
-    outline: 1px solid var(--line);
-    display: block;
-    transition: transform 0.4s var(--e-spring);
-  }
-
-  .photo-grid .photo:hover img,
-  .photo-grid .photo:focus-visible img { transform: scale(1.03); }
-
-  .photo-placeholder {
-    aspect-ratio: 1;
-    border: 1px dashed var(--line);
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 8px;
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 10.5px;
-    letter-spacing: 0.04em;
-    color: var(--ink-faint);
-  }
-
-  .photo-grid + .section-label { margin-top: 40px; }
-  .photo-grid + .home-intro { margin-top: 26px; }
-
-  .skill-tag {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 11.5px;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    color: var(--ink-dim);
-    padding: 5px 11px;
-    border-radius: 100px;
-  }
-
-  /* Experience entries. The LinkedIn-shaped block this replaces was a copy of
-     another product's UI (R-30); these use the same tape-and-card vocabulary as
-     the service tickets, so the two halves of the site read as one place. */
-
-  .record {
-    position: relative;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 24px 22px 20px;
-    margin-top: 16px;
-    animation: land 0.7s var(--e-out) both;
-  }
-
-  .record-title {
-    font-family: 'Space Grotesk', system-ui, sans-serif;
-    font-size: 19px;
-    font-weight: 700;
-    color: var(--ink);
-    line-height: 1.3;
-  }
-
-  .record-meta {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 12px;
-    letter-spacing: 0.02em;
-    color: var(--ink-faint);
-    margin-top: 5px;
-  }
-
-  .record-body {
-    font-size: 15px;
-    line-height: 1.62;
-    color: var(--ink-dim);
-    margin-top: 12px;
-  }
-
-  /* The KidsHustle screenshots. As the row scrolls up the screen, motion.js
-     takes --p from 0 to 1: at 0 the four screens are stacked in the middle,
-     fanned like a hand of cards; at 1 they sit in a row, big enough to read.
-     Without the script --p is 1, so the row is just there. --cx and --cy are
-     how many slots each screen sits from the middle of the grid. */
-  .record-photos {
-    --gap: 12px;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 150px));
-    gap: var(--gap);
-    margin-top: 18px;
-  }
-
-  .record-photos img {
-    --q: calc(1 - var(--p, 1));
-    position: relative;
-    width: 100%;
-    height: auto;
-    border-radius: 10px;
-    outline: 1px solid var(--line);
-    box-shadow: 0 10px 22px -14px rgba(43,42,38,0.45);
-    transform-origin: 50% 90%;
-    transform:
-      translate(calc(var(--cx) * (100% + var(--gap)) * var(--q)),
-                calc((var(--cy) * (100% + var(--gap)) + var(--drop)) * var(--q)))
-      rotate(calc(var(--fan) * var(--q)))
-      scale(calc(1 - 0.22 * var(--q)));
-    display: block;
-  }
-  .record-photos img:nth-child(1) { --cx: 1.5;  --cy: 0; --fan: -15deg; --drop: 22px; z-index: 1; }
-  .record-photos img:nth-child(2) { --cx: 0.5;  --cy: 0; --fan: -5deg;  --drop: 4px;  z-index: 3; }
-  .record-photos img:nth-child(3) { --cx: -0.5; --cy: 0; --fan: 5deg;   --drop: 4px;  z-index: 4; }
-  .record-photos img:nth-child(4) { --cx: -1.5; --cy: 0; --fan: 15deg;  --drop: 22px; z-index: 2; }
-
-  /* Two by two on a phone, stacked to the middle of that grid instead. */
-  @media (max-width: 520px) {
-    .record-photos { grid-template-columns: repeat(2, minmax(0, 150px)); }
-    .record-photos img:nth-child(1) { --cx: 0.5;  --cy: 0.5; }
-    .record-photos img:nth-child(2) { --cx: -0.5; --cy: 0.5; }
-    .record-photos img:nth-child(3) { --cx: 0.5;  --cy: -0.5; }
-    .record-photos img:nth-child(4) { --cx: -0.5; --cy: -0.5; }
-  }
-
-  .record-photo {
-    width: 100%;
-    max-width: 260px;
-    height: auto;
-    border-radius: 10px;
-    outline: 1px solid var(--line);
-    display: block;
-    margin-top: 16px;
-  }
-
-  .record-links {
-    font-size: 14.5px;
-    line-height: 1.55;
-    color: var(--ink-dim);
-    margin-top: 12px;
-  }
-
-  .record-caption {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 11px;
-    color: var(--ink-faint);
-    margin-top: 8px;
-  }
-
-  /* Split routes: the homepage serves two audiences (neighbours who want a job
-     doing, and people considering hiring me), so it offers both up front
-     instead of making one of them guess which tab is theirs. */
-
-  .routes {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-    margin-top: 26px;
-  }
-
-  @media (max-width: 560px) {
-    .routes { grid-template-columns: 1fr; }
-  }
-
-  .route {
-    display: block;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 20px;
-    text-decoration: none;
-    color: var(--ink);
-    box-shadow: 0 3px 0 var(--line), 0 10px 22px -14px rgba(43,42,38,0.35);
-    animation: land 0.7s var(--e-out) both;
-    --land-delay: 0.12s;
-    transition: translate 0.4s var(--e-spring), rotate 0.4s var(--e-spring), box-shadow 0.25s var(--e-out);
-  }
-  .route:nth-child(2) { --land-delay: 0.2s; }
-
-  .route:focus-visible {
-    translate: 0 -3px;
-    rotate: var(--lean);
-    box-shadow: 0 5px 0 var(--line), 0 16px 28px -16px rgba(43,42,38,0.45);
-  }
-  @media (hover: hover) {
-    .route:hover {
-      translate: 0 -3px;
-      rotate: var(--lean);
-      box-shadow: 0 5px 0 var(--line), 0 16px 28px -16px rgba(43,42,38,0.45);
-    }
-  }
-
-  .route-kicker {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 10.5px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-  }
-
-  .route-title {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 17px;
-    margin: 7px 0 5px;
-  }
-
-  .route-desc {
-    color: var(--ink-dim);
-    font-size: 13.5px;
-    line-height: 1.55;
-  }
-
-  .route-go {
-    display: inline-block;
-    margin-top: 11px;
-    font-weight: 600;
-    font-size: 13.5px;
-    color: var(--terra-text);
-  }
-
-  /* Contact. Wording changes per page, because a recruiter reading Experience
-     and a neighbour reading Services are not being asked the same thing. */
-
-  .contact {
-    margin-top: 48px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 24px;
-    box-shadow: 0 3px 0 var(--line), 0 10px 22px -14px rgba(43,42,38,0.35);
-    animation: land 0.7s var(--e-out) both;
-  }
-
-  .contact-title {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 19px;
-  }
-
-  .contact-desc {
-    color: var(--ink-dim);
-    font-size: 14px;
-    line-height: 1.6;
-    margin-top: 7px;
-    max-width: 46ch;
-  }
-
-  .contact-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 18px;
-  }
-
-  .contact-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--ink);
-    color: var(--paper);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 14px;
-    padding: 11px 18px;
-    min-height: 44px;
-    border-radius: 100px;
-    transition: translate 0.3s var(--e-spring), scale 0.4s var(--e-bounce);
-  }
-
-  .contact-btn:hover { translate: 0 -1px; }
-  .contact-btn:active { scale: 0.96; transition-duration: 0.08s; }
-  .contact-btn svg { width: 15px; height: 15px; }
-
-  .contact-btn--ghost {
-    background: transparent;
-    color: var(--ink);
-    /* A button edge has to be findable, so it takes the 3:1 border, not the
-       decorative one the cards use. */
-    border: 1px solid var(--line-strong);
-  }
-
-  /* Photography empty state: reads as in progress, not abandoned. */
-
-  .photo-placeholder {
-    background: color-mix(in srgb, var(--line) 22%, var(--card));
-    border: 1px dashed var(--line);
-    color: var(--ink-faint);
-  }
-
-  /* Phone: one row, full width, tabs sharing it evenly. Measured rather than
-     guessed - at 13px/13px the four tabs need 368px and only clear a 430px
-     screen, so the type and padding step down to keep a single line. Kept
-     after the base nav rules so these win on equal specificity. */
-  @media (max-width: 480px) {
-    nav.tabs {
-      width: 100%;
-      margin-bottom: 36px;
-    }
-    nav.tabs a {
-      flex: 1 1 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 44px;
-      text-align: center;
-      font-size: 12px;
-      padding: 7px 8px;
-    }
-  }
-
-  /* 310px of tabs still overflow a 320px screen once the 16px gutters are
-     off, so the smallest phones get one more step down (283px). */
-  @media (max-width: 360px) {
-    nav.tabs a { font-size: 11px; padding: 7px 6px; }
-    /* "Photography", the longest title, ran 31px under the photo at 33px on
-       a 320px screen. */
-    h1 { font-size: 27px; }
-  }
-
-  /* Focus (R-32).
-     One ring for every control. `outline` follows each element's own
-     border-radius in current browsers, so the pill-shaped nav tabs and
-     buttons get a pill ring without being listed separately.
-     :focus-visible, so clicking with a mouse does not leave a ring behind;
-     browsers without it fall back to their default ring rather than none.
-     The offset puts the ring on the paper, outside the dark buttons, where
-     terracotta holds 4.68:1 against the background. */
-
-  :focus-visible {
-    outline: 2px solid var(--terra-text);
-    outline-offset: 3px;
-  }
-
-  /* Images carry a decorative 1px outline already; a focus ring flush against
-     it would read as a thicker border rather than as focus. */
-  .project > summary:focus-visible { outline-offset: -2px; }
-
-  /* Photo viewer. The paper ground is the wrong backdrop for looking at a
-     photograph, so this one screen inverts to ink and everything else defers
-     to the image. */
-
-  body.lightbox-open { overflow: hidden; }
-
-  .lightbox {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    background: rgba(24, 23, 20, 0.94);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 64px 12px 20px;
-  }
-
-  .lightbox[hidden] { display: none; }
-
-  .lightbox-stage {
-    max-width: 100%;
-    max-height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-  }
-
-  .lightbox-stage img {
-    max-width: 100%;
-    max-height: calc(100vh - 150px);
-    object-fit: contain;
-    border-radius: 6px;
-    background: rgba(255, 253, 247, 0.06);
-  }
-
-  .lightbox.is-loading .lightbox-stage img { opacity: 0.25; }
-
-  .lightbox-caption,
-  .lightbox-status {
-    font-size: 13px;
-    line-height: 1.45;
-    text-align: center;
-    max-width: 52ch;
-    /* Paper on the ink scrim, the same pairing as the page inverted. */
-    color: var(--paper);
-  }
-
-  .lightbox-status { position: absolute; bottom: 16px; left: 12px; right: 12px; }
-  .lightbox-status:empty { display: none; }
-
-  .lightbox-close {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    min-height: 44px;
-    padding: 10px 18px;
-    border: 1px solid rgba(243, 239, 230, 0.45);
-    border-radius: 100px;
-    background: transparent;
-    color: var(--paper);
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 11.5px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    cursor: pointer;
-  }
-
-  .lightbox-nav {
-    flex-shrink: 0;
-    width: 44px;
-    height: 44px;
-    border: 1px solid rgba(243, 239, 230, 0.45);
-    border-radius: 50%;
-    background: transparent;
-    color: var(--paper);
-    font-size: 24px;
-    line-height: 1;
-    cursor: pointer;
-  }
-
-  .lightbox-close:hover,
-  .lightbox-nav:hover { border-color: var(--paper); }
-
-  .lightbox :focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
-
-  @media (max-width: 480px) {
-    .lightbox { padding: 60px 8px 56px; }
-    .lightbox-stage img { max-height: calc(100vh - 190px); }
-    /* The arrows sit under the photo on a phone rather than squeezing it. */
-    .lightbox { flex-wrap: wrap; }
-    .lightbox-stage { order: 1; flex-basis: 100%; }
-    .lightbox-nav { order: 2; }
-  }
-
-  /* Area, availability and price, answered before a visitor has to ask. A
-     definition list because that is what these are: three questions, three
-     answers, no card needed. */
-
-  .facts {
-    margin-top: 26px;
-    display: grid;
-    gap: 2px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--line);
-    overflow: hidden;
-    animation: land 0.7s var(--e-out) both;
-  }
-
-  .facts > div {
-    background: var(--card);
-    padding: 16px 18px;
-  }
-
-  .facts dt {
-    font-family: 'Space Grotesk', system-ui, sans-serif;
-    font-weight: 700;
-    font-size: 14px;
-    color: var(--ink);
-    margin-bottom: 4px;
-  }
-
-  .facts dd {
-    font-size: 14.5px;
-    line-height: 1.55;
-    color: var(--ink-dim);
-  }
-
-  @media (min-width: 620px) {
-    /* Three short answers read as a row once there is width for them. */
-    .facts { grid-template-columns: repeat(3, 1fr); }
-  }
-
-  /* The four things that decide whether a stranger books a fifteen-year-old.
-     Plain list, no icons: the sentences are the content. */
-
-  .promises {
-    list-style: none;
-    margin-top: 16px;
-    display: grid;
-    gap: 18px;
-  }
-
-  .promises li {
-    font-size: 15px;
-    line-height: 1.6;
-    color: var(--ink-dim);
-  }
-
-  .promises strong {
-    display: block;
-    font-family: 'Space Grotesk', system-ui, sans-serif;
-    font-size: 15px;
-    color: var(--ink);
-  }
-
-  /* Booking form. Square-ish fields against the pill-shaped submit, so the
-     button is visibly the thing that acts and the fields are the thing you
-     fill. */
-
-  .booking {
-    margin-top: 22px;
-    display: grid;
-    gap: 16px;
-    text-align: left;
-  }
-
-  .field { display: grid; gap: 6px; }
-
-  .field-note {
-    font-family: 'Inter', system-ui, sans-serif;
-    font-weight: 400;
-    color: var(--ink-faint);
-  }
-
-  .field label {
-    font-family: 'Space Grotesk', system-ui, sans-serif;
-    font-weight: 500;
-    font-size: 13.5px;
-    color: var(--ink);
-  }
-
-  .booking input,
-  .booking select,
-  .booking textarea {
-    font-family: 'Inter', system-ui, sans-serif;
-    font-size: 16px;
-    color: var(--ink);
-    background: var(--card);
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
-    padding: 11px 12px;
-    width: 100%;
-    /* 16px and this padding clear the 44px tap target without a fixed height. */
-    min-height: 44px;
-  }
-
-  .booking textarea { resize: vertical; line-height: 1.5; }
-
-  /* Buttons do not inherit the page font by default, so without this the
-     submit fell back to the browser's own font. */
-  .booking button[type="submit"] { justify-self: start; min-height: 44px; font-family: inherit; cursor: pointer; }
-  .booking button[disabled] { opacity: 0.6; cursor: progress; }
-
-  .form-notice,
-  .form-status {
-    font-size: 14px;
-    line-height: 1.55;
-    margin: 0;
-  }
-
-  .form-notice {
-    color: var(--ink-dim);
-    background: var(--paper);
-    border: 1px dashed var(--line-strong);
-    border-radius: 8px;
-    padding: 11px 13px;
-  }
-
-  .form-status:empty { display: none; }
-
-  /* Status is carried by the words first. The colour and the rule are a second
-     signal, never the only one. */
-  .form-status {
-    padding-left: 12px;
-    border-left: 3px solid var(--ink-dim);
-    color: var(--ink-dim);
-  }
-
-  .form-status.is-ok { border-left-color: var(--t-garden); color: var(--ink); }
-
-  /* contact.js adds is-new each time the message changes, so sending,
-     sent and failed each arrive as a change rather than the text swapping
-     in place. */
-  .form-status.is-new { animation: status-in 0.4s var(--e-spring) both; }
-  @keyframes status-in {
-    from { opacity: 0; translate: 0 -4px; }
-  }
-  .form-status.is-warn,
-  .form-status.is-error { border-left-color: var(--terra-text); color: var(--terra-text); }
-
-  /* Spam honeypot. Off-screen rather than display:none, because some bots skip
-     hidden fields; a real visitor never reaches it (aria-hidden, tabindex -1). */
-  .honeypot {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  /* Exempt from the 44px control sizing above: nothing taps this. */
-  .honeypot input { min-height: 0; padding: 0; width: 1px; }
-
-  .form-small {
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--ink-faint);
-    margin: 0;
-  }
-
-  .contact-alt {
-    margin-top: 18px;
-    font-size: 14.5px;
-    color: var(--ink-dim);
-  }
-
-
-  /* Section labels introduce the block below them, so they need air above and
-     very little below. */
-  .facts + .section-label,
-  .tickets + .section-label,
-  .record + .section-label,
-  .promises + .section-label { margin-top: 44px; }
-
-  /* Photo desk (desk.js). The prints only exist when the script runs; without
-     it the grids it replaces stay as they are. The stage pins for one screen
-     of scrolling while the pile sorts itself into a grid. */
-
-  .photo-grid.is-replaced,
-  .section-label.is-replaced { display: none; }
-
-  .desk-track {
-    position: relative;
-    height: 190vh;
-    height: 190svh;
-  }
-
-  .desk-stage {
-    --cw: 160px;
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    height: 100svh;
-    overflow: hidden;
-    overflow: clip;
-    /* Keeps the prints' z-index inside the desk, under the photo viewer. */
-    isolation: isolate;
-    touch-action: pan-y;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-
-  .desk-hint {
-    position: absolute;
-    top: 18px;
-    left: 0;
-    right: 0;
-    margin: 0;
-    max-width: 52ch;
-    font-size: 14px;
-    line-height: 1.5;
-    color: var(--ink-dim);
-    pointer-events: none;
-  }
-
-  .desk-tools {
-    position: absolute;
-    left: 0;
-    bottom: 18px;
-    z-index: 900;
-    transition: opacity 0.2s var(--e-out), visibility 0s linear 0s;
-  }
-  [data-mode="index"] .desk-tools {
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.2s var(--e-out), visibility 0s linear 0.2s;
-  }
-
-  .print {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: var(--cw);
-    height: calc(var(--cw) * 1.22);
-    transform-origin: 50% 50%;
-    will-change: transform;
-    visibility: hidden;
-    cursor: grab;
-  }
-  /* On a touch screen a vertical swipe still scrolls the page (which is what
-     sorts the pile); only a sideways swipe throws a print. */
-  [data-mode="pile"] .print { touch-action: pan-y; }
-  [data-mode="index"] .print { cursor: pointer; }
-  .print.is-held { cursor: grabbing; }
-
-  /* A flat flip (scaleX through zero) rather than a 3D one: no backface
-     tricks to go wrong while a print is mid-throw. */
-  /* The one curve outside the three tokens: the faces swap at the halfway
-     mark (the 0.3s visibility delay on .print-face), so the turn has to be
-     symmetric and cross zero exactly at half time. A spring would show the
-     wrong face. */
-  .print-inner {
-    position: absolute;
-    inset: 0;
-    transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
-  }
-  .print.is-flipped .print-inner { transform: scaleX(-1); }
-
-  .print-face {
-    position: absolute;
-    inset: 0;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    box-shadow: 0 1px 1px rgba(43,42,38,0.1), 0 6px 16px -8px rgba(43,42,38,0.35);
-    transition: box-shadow 0.2s var(--e-out), visibility 0s linear 0.3s;
-  }
-  .print.is-flipped .print-front,
-  .print:not(.is-flipped) .print-back { visibility: hidden; }
-  .print.is-held .print-face { box-shadow: 0 2px 2px rgba(43,42,38,0.1), 0 22px 34px -14px rgba(43,42,38,0.5); }
-
-  .print .photo {
-    position: absolute;
-    left: 6%;
-    top: calc(var(--cw) * 0.06);
-    width: 88%;
-    height: calc(var(--cw) * 0.88);
-    display: block;
-    overflow: hidden;
-    background: var(--line);
-    -webkit-user-drag: none;
-  }
-  .print .photo img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    pointer-events: none;
-  }
-
-  .print-name {
-    position: absolute;
-    left: 8%;
-    right: 8%;
-    bottom: 0;
-    height: calc(var(--cw) * 0.28);
-    display: flex;
-    align-items: center;
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: max(13px, calc(var(--cw) * 0.1));
-    line-height: 1;
-    color: var(--ink);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .print-tape {
-    position: absolute;
-    width: calc(var(--cw) * 0.3);
-    height: calc(var(--cw) * 0.11);
-    background: var(--accent);
-    opacity: 0.9;
-    border-radius: 2px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.12);
-    pointer-events: none;
-  }
-  .print-tape--top { left: 50%; top: 0; transform: translate(-50%, -45%) rotate(-3deg); }
-  .print-tape--corner { left: -5%; top: 1%; transform: rotate(-35deg); }
-  .print-tape--side { right: -6%; top: 30%; transform: rotate(80deg); }
-
-  .print-back {
-    transform: scaleX(-1);
-    padding: 10% 9%;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    overflow: hidden;
-  }
-  .print-kicker {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: max(10px, calc(var(--cw) * 0.06));
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-  }
-  .print-title {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: max(14px, calc(var(--cw) * 0.11));
-    line-height: 1.15;
-    margin-top: 4px;
-  }
-  .print-kind {
-    font-size: max(12px, calc(var(--cw) * 0.075));
-    color: var(--ink-dim);
-  }
-  .print-note {
-    margin-top: auto;
-    padding-top: 8px;
-    border-top: 1px dashed var(--line);
-    font-size: max(12px, calc(var(--cw) * 0.08));
-    line-height: 1.35;
-    color: var(--ink);
-  }
-
-  /* Keyboard route to turning a print over. Out of sight until it has focus,
-     because a pointer turns a print over by tapping it. */
-  .print-key {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    transform: translate(-50%, 50%);
-    z-index: 2;
-    opacity: 0;
-    pointer-events: none;
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--ink);
-    background: var(--card);
-    border: 1px solid var(--line-strong);
-    border-radius: 100px;
-    padding: 6px 12px;
-    min-height: 32px;
-    white-space: nowrap;
-  }
-  .print-key:focus-visible { opacity: 1; pointer-events: auto; }
-  .print .photo:focus-visible { outline-offset: -3px; }
-
-  /* Landing delays come from --land-delay, so a card's tape can follow its
-     own card. Kept last so it wins over each card's animation shorthand. */
-  .ticket, .route, .record, .project, .contact, .facts, .profile-wrap {
-    animation-delay: var(--land-delay, 0s);
-  }
-
-  /* Tape is pressed on just after its card lands: it arrives lifted and
-     crooked, squashes flat, and settles. Fill is backwards only, so once it
-     has played the tape is back under its normal styles and the hover peel
-     works. A card held back by motion.js holds its tape back too. */
-  @keyframes tape-press {
-    0%   { opacity: 0; translate: 0 -10px; scale: 1.2 1.35; rotate: -7deg; box-shadow: 0 10px 14px rgba(0,0,0,0.14); }
-    55%  { opacity: 0.9; translate: 0 1px; scale: 1.03 0.9; rotate: 0deg; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
-    100% { opacity: 0.9; translate: 0 0; scale: 1; rotate: 0deg; box-shadow: 0 2px 4px rgba(0,0,0,0.12); }
-  }
-  .ticket .tape, .record .tape, .project .tape, .profile-tape {
-    animation: tape-press 0.45s var(--e-out) backwards;
-    animation-delay: calc(var(--land-delay, 0s) + 0.42s);
-  }
-  .land-wait .tape { animation: none; }
-
-  /* Experience: a stitched thread runs down the left of the entries and draws
-     itself down to the reading line as you scroll (motion.js sets --p),
-     filling each section's dot as it reaches it. Without the script the
-     thread is drawn in full and every dot is filled. */
-  .timeline { position: relative; --thread-x: -13px; }
-  .timeline::before,
-  .timeline::after {
-    content: '';
-    position: absolute;
-    top: 8px;
-    bottom: 24px;
-    left: var(--thread-x);
-    width: 2px;
-    border-radius: 2px;
-    pointer-events: none;
-  }
-  .timeline::before { background: var(--line); }
-  .timeline::after {
-    background: repeating-linear-gradient(to bottom, var(--terra-text) 0 7px, transparent 7px 11px);
-    /* Clipped rather than scaled, so the stitches keep their length. */
-    clip-path: inset(0 0 calc((1 - var(--p, 1)) * 100%) 0);
-  }
-  .timeline .section-label { position: relative; }
-  .timeline .section-label::before {
-    content: '';
-    position: absolute;
-    left: calc(var(--thread-x) - 4px);
-    top: 50%;
-    width: 10px;
-    height: 10px;
-    margin-top: -5px;
-    border-radius: 50%;
-    background: var(--terra-text);
-    border: 2px solid var(--terra-text);
-    z-index: 1;
-    transition: background 0.25s var(--e-out), border-color 0.25s var(--e-out), scale 0.45s var(--e-bounce);
-  }
-  .timeline .section-label.is-pending::before {
-    background: var(--paper);
-    border-color: var(--line-strong);
-    scale: 0.8;
-  }
-  @media (max-width: 480px) {
-    .timeline { --thread-x: -10px; }
-  }
-
-  /* Moving between pages. The header is the same on every page, so it stays
-     where it is (signature, photo and nav each keep their place, and the nav
-     slides if the new title is a different height) while the page below it
-     swaps: the old one fades, the new one rises in. The cards on the new page
-     still land through it. A small script in each page's head adds .vt-in on
-     these arrivals, so the header does not play its own entrance a second
-     time. Browsers without cross-document view transitions load the page
-     as before. */
+    --e-spring: linear(0, .0196, .0708, .1434, .2292, .3216, .4153, .5066, .5927, .6717, .7425, .8045, .8578, .9026, .9394, .9689, .992, 1.0094, 1.0219, 1.0303, 1.0355, 1.0379, 1.0384, 1.0372, 1.035, 1.032, 1.0287, 1.0251, 1.0215, 1.018, 1.0148, 1.0118, 1.0092, 1.0069, 1.005, 1.0033, 1.002, 1.0009, 1);
+    --e-bounce: linear(0, .0405, .1446, .2877, .4487, .6105, .7604, .89, .9945, 1.0723, 1.1244, 1.1533, 1.163, 1.1575, 1.1413, 1.1184, 1.0923, 1.0659, 1.0412, 1.0197, 1.0023, .9892, .9803, .9753, .9735, .9742, .9767, .9803, .9845, .9889, .9929, .9965, .9994, 1.0016, 1.0031, 1.004, 1.0043, 1.0033, 1);
+  }
+}
+.dark { color-scheme: dark; --bg: #000; --tile: #000; --fg: #fff; --dim: #b4b4b4; --line: #2e2e2e; --edge: #8a8a8a; background-color: #000; color: #fff; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
+body { background-color: var(--bg); color: var(--fg); font: 17px/1.5 -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif; letter-spacing: -.012em; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+img, svg { display: block; }
+picture { display: contents; }
+source { display: none; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+p { text-wrap: pretty; }
+h1, h2, h3, .intro { font-weight: 600; text-wrap: balance; }
+h1 { font-size: clamp(46px, 6.6vw, 92px); line-height: 1; letter-spacing: -.045em; }
+h2 { font-size: clamp(34px, 4.3vw, 58px); line-height: 1.05; letter-spacing: -.038em; }
+h3 { font-size: clamp(24px, 2.1vw, 30px); line-height: 1.12; letter-spacing: -.028em; }
+.wrap { width: min(var(--page), 100% - 2 * var(--gut)); margin-inline: auto; }
+main > .wrap { margin-block: var(--gap); }
+main > .wrap > h2 { margin-bottom: clamp(26px, 3.4vw, 44px); }
+.link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; padding-block: 10px; }
+.link:hover { text-decoration-thickness: 2px; }
+.arrow { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -.18em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: translate .55s var(--e-spring); }
+:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+
+.btn { position: relative; display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 99px; background: var(--fg); color: var(--bg); font: inherit; font-weight: 500; cursor: pointer; transition: scale .55s var(--e-spring), background-color .2s var(--e-out); }
+.btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.btn:active { scale: .955; transition-duration: .09s; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+/* Glass: clear body, a bright rim where the light lands, a dimmer one where it
+   leaves. glass.js adds .refracts where the browser can bend a backdrop. */
+.glass, .btn--glass {
+  color: #fff;
+  background: linear-gradient(150deg, rgba(255,255,255,.2), rgba(255,255,255,.06) 50%, rgba(255,255,255,.12));
+  -webkit-backdrop-filter: blur(14px) brightness(.45);
+  backdrop-filter: blur(14px) brightness(.45);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), inset 1px 1.5px 1px -.5px rgba(255,255,255,.8), inset -1px -1.5px 1px -.5px rgba(255,255,255,.45);
+}
+.btn--glass:hover { background-color: rgba(255,255,255,.12); }
+.glass.refracts { backdrop-filter: var(--lens) blur(5px) brightness(.45); }
+
+/* ---------------------------------------------------------------- top bar */
+.bar { position: fixed; inset: 12px var(--gut) auto; z-index: 20; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; pointer-events: none; }
+.bar > * { pointer-events: auto; border-radius: 99px; }
+.bar .glass, .tabs a { transition: color .3s var(--e-out), background-color .3s var(--e-out), box-shadow .3s var(--e-out); }
+.tabs { display: flex; padding: 4px; }
+.tabs a { display: grid; place-items: center; min-height: 44px; margin-block: -3px; padding: 0 17px; border-radius: 99px; font-size: 14.5px; font-weight: 500; }
+.tabs a.active { margin-block: 0; min-height: 38px; background-color: #fff; color: #000; }
+.me { justify-self: end; display: flex; align-items: center; gap: 9px; padding: 5px 15px 5px 5px; font-size: 14.5px; font-weight: 500; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.me img { width: 36px; height: 36px; border-radius: 50%; pointer-events: none; }
+/* Over a white part of the page: clear glass, black lettering. */
+.on-light.glass {
+  color: #000;
+  background: linear-gradient(170deg, rgba(255,255,255,.62), rgba(255,255,255,.34) 55%, rgba(255,255,255,.56));
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.09), inset 1.5px 2px 1.5px -.5px #fff, inset -1.5px -2px 2px -.5px rgba(255,255,255,.95), inset 0 -10px 14px -9px rgba(0,0,0,.26), inset 0 7px 10px -8px rgba(0,0,0,.14), 0 12px 28px -12px rgba(0,0,0,.4);
+}
+.on-light.glass.refracts { backdrop-filter: var(--lens) blur(9px); }
+.on-light a.active { background-color: #000; color: #fff; }
+
+.bar a svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bar .home, .bar .ig { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; border-radius: 99px; font-size: 14.5px; font-weight: 500; white-space: nowrap; }
+.bar .home { padding: 5px 16px 5px 5px; }
+.bar .ig { padding: 0 17px; }
+.bar .home img { width: 36px; height: 36px; border-radius: 50%; background: #fff; }
+.bar .home span { display: inline; }
+.bar .tabs a.active { min-height: 44px; margin-block: -3px; border-block: 3px solid transparent; background-clip: padding-box; }
+.bar .dock > * { border-radius: 99px; }
+.bar a:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.bar .tabs a.active:focus-visible { outline-color: #fff; }
+.bar .on-light a.active:focus-visible, .bar .tabs.on-light a.active:focus-visible { outline-color: #000; }
+@media (max-width: 820px) {
+  .bar .tabs a.active { min-height: 48px; }
+}
+
+/* One capsule in the middle; on a phone its three parts go to the corners and
+   the foot of the screen. */
+.bar { display: flex; justify-content: center; }
+.bar .dock { display: flex; align-items: center; gap: 6px; padding: 4px; border-radius: 99px; }
+@media (min-width: 821px) {
+  .bar .dock > .glass.glass { background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .bar .dock > .tabs { padding: 0 6px; border-inline: 1px solid rgba(128,128,128,.45); border-radius: 0; }
+  .bar .home, .bar .ig { min-height: 44px; }
+  .bar .home { padding-block: 4px; }
+}
+.bar .dock > .home.active.glass { background: #fff; color: #000; }
+.bar .dock > .home.on-light.active.glass { background: #000; color: #fff; }
+.bar .dock > .home.active:focus-visible { outline-color: #fff; }
+.bar .dock > .home.on-light.active:focus-visible { outline-color: #000; }
+@media (max-width: 820px) {
+  .bar { display: block; }
+  .bar .dock { display: contents; }
+  .bar .home { position: absolute; top: 0; left: 0; pointer-events: auto; }
+  .bar .ig { position: absolute; top: 0; right: 0; pointer-events: auto; }
+}
+
+/* The highlight (pages.js): a second, inverted copy of the bar, seen through a
+   pill that slides. Its letters turn over exactly where the glass covers them. */
+.lens { position: absolute !important; inset: 0; margin: 0; background: #fff; color: #000; pointer-events: none; will-change: clip-path; }
+.lens * { color: inherit !important; background-color: transparent !important; border-color: transparent !important; }
+.bar .lens .home img { background-color: #fff !important; }
+.on-light > .lens { background: #000; color: #fff; }
+.bar .tabs > .lens { display: none; }
+.has-lens a { touch-action: pan-y; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+@media (min-width: 821px) {
+  .bar .dock.has-lens { position: relative; }
+  .bar .has-lens .home.active.glass.glass, .bar .has-lens .tabs a.active { background: none; color: inherit; }
+  .bar .has-lens > .home.glass { color: inherit; }
+}
+@media (max-width: 820px) {
+  .bar .dock > .dock.lens { display: none; }
+  .bar .tabs > .lens { display: flex; padding: 4px; border-radius: 99px; }
+  .bar .tabs.has-lens a.active { background: none; color: inherit; }
+}
+.leaving { position: fixed; inset: 0; z-index: 18; overflow: hidden; pointer-events: none; }
+main:focus { outline: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* What slides under the bar goes soft first, so words never run into it. */
+body::before, body::after { content: ''; position: fixed; inset: 0 0 auto; z-index: 19; height: 92px; pointer-events: none; -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+body::after { display: none; inset: auto 0 0; -webkit-mask-image: linear-gradient(transparent, #000 55%); mask-image: linear-gradient(transparent, #000 55%); }
+
+/* ------------------------------------------------------------------- hero */
+.hero, .contact { position: relative; display: grid; align-items: center; overflow: clip; isolation: isolate; }
+.hero { min-height: 78vh; min-height: 78svh; }
+.hero--home { min-height: 100vh; min-height: 100svh; }
+.contact { min-height: 86vh; min-height: 86svh; }
+.hero img, .hero canvas, .contact img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; object-position: 70% 40%; }
+.hero-text { width: min(var(--page), 100% - 2 * var(--gut)); margin-inline: auto; padding-block: 110px 70px; }
+.hero-text > :is(h1, h2) { max-width: 45%; }
+.hero-text > p { margin-top: 20px; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.4; color: #dedede; max-width: min(41%, 25em); }
+/* A photo as it was taken, in daylight, filling its half to a clean edge. */
+.contact .day { left: auto; right: 0; width: 50%; }
+.photo > .tile > img.day { left: auto; right: 0; width: 50%; -webkit-mask-image: none; mask-image: none; }
+@media (min-width: 821px) { .contact .actions { max-width: 46%; } }
+.photo > .tile:has(.day)::after { content: none; }
+.photo > .tile:has(.day) > :is(h3, p, .quote) { max-width: 42%; }
+/* The park: the whole photo, growing to fill the screen as it arrives. */
+.dogs { min-height: 100vh; min-height: 100svh; align-items: end; }
+.dogs img { object-position: 50% 30%; }
+.dogs::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(0,0,0,.6), transparent 24%, transparent 38%, rgba(0,0,0,.86) 88%); }
+.dogs .hero-text { padding-block: 0 72px; }
+.dogs .hero-text > :is(h2, p) { max-width: none; }
+.dogs .hero-text > p { max-width: 34em; color: #fff; }
+@supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    @view-transition { navigation: auto; }
+    .hero.dogs img { animation: open linear both, push linear both; animation-timeline: view(), view(); animation-range: entry 0% entry 95%, entry 0% exit 60%; }
   }
-  .signature { view-transition-name: signature; }
-  .profile-wrap { view-transition-name: profile; }
-  nav.tabs { view-transition-name: tabs; }
-  ::view-transition-group(*) { animation-duration: 0.35s; animation-timing-function: var(--e-out); }
-  ::view-transition-old(root) { animation: page-out 0.16s var(--e-out) both; }
-  ::view-transition-new(root) { animation: page-in 0.34s var(--e-out) 0.06s both; }
-  @keyframes page-out { to { opacity: 0; } }
-  @keyframes page-in { from { opacity: 0; translate: 0 8px; } }
-  .vt-in :is(.signature, h1, .tagline, .profile-wrap, .profile-tape, nav.tabs) { animation: none; }
+}
+@keyframes open { from { clip-path: inset(0 14% round 44px); } to { clip-path: inset(0 0 round var(--corner, 0px)); } }
+@keyframes push { from { scale: 1; } to { scale: 1.06; } }
+/* Photos keep to a size they are sharp at. The originals are about 1100 pixels
+   wide, so on anything bigger than a phone they sit on the page as a print with
+   space round it, not stretched to the edges of the screen. */
+@media (min-width: 821px) {
+  .contact { min-height: 0; }
+  .contact .hero-text { min-height: 740px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-block: 90px; }
+  .contact .day { inset-block: 64px; right: max(var(--gut), 50% - var(--page) / 2); width: min(44%, 520px); height: calc(100% - 128px); border-radius: 28px; }
+  .hero { --edges: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); min-height: min(78vh, 720px); }
+  .hero--home { min-height: 100vh; }
+  .hero > img, .hero > picture > img { left: auto; right: max(0px, 50% - var(--page) / 2 - 60px); width: min(92%, 1180px); -webkit-mask-image: var(--edges); mask-image: var(--edges); }
+  .hero--home img { inset-block: auto 0; height: min(100%, 760px); }
+  .hero.dogs { --corner: 32px; min-height: 0; padding-block: 30px 90px; display: block; }
+  .hero.dogs > img { position: relative; inset: auto; z-index: auto; margin-inline: auto; width: min(980px, 100% - 2 * var(--gut)); height: auto; aspect-ratio: 16 / 9.4; border-radius: 32px; -webkit-mask-image: none; mask-image: none; }
+  .dogs::after { content: none; }
+  .hero.dogs .hero-text { position: relative; width: min(980px, 100% - 2 * var(--gut)); padding: 34px 0 0; display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px 48px; align-items: start; }
+  .hero.dogs .hero-text > * { margin-top: 0; max-width: none; }
+  .hero.dogs .hero-text > p { color: #d8d8d8; }
+  .hero.dogs .hero-text > .actions { grid-column: 2; margin-top: 12px; }
+}
+@media (min-width: 1900px) { :root { --page: 1320px; } }
+.plain { padding: 118px var(--gut) 0; text-align: center; }
+.plain p { margin-top: 16px; font-size: clamp(18px, 1.6vw, 22px); color: var(--dim); }
 
-  /* Each ticket's price is stamped on once its tape is down: the badge is
-     the thing a customer looks for, so it gets the last beat of the landing. */
-  @keyframes stamp {
-    0%   { opacity: 0; scale: 1.45; rotate: -5deg; }
-    60%  { opacity: 1; scale: 0.95; rotate: 0deg; }
-    100% { opacity: 1; scale: 1; rotate: 0deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-text > *, .plain > * { animation: arrive .9s var(--e-spring) backwards; }
+  .hero-text > :nth-child(2), .plain > :nth-child(2) { animation-delay: .09s; }
+  .hero-text > :nth-child(3) { animation-delay: .18s; }
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(26px); } }
+
+.intro { font-size: clamp(27px, 3.7vw, 50px); line-height: 1.16; letter-spacing: -.034em; }
+
+/* ------------------------------------------------------------------ tiles */
+.tile { position: relative; display: flex; flex-direction: column; height: 100%; padding: clamp(24px, 2.4vw, 34px); border-radius: 28px; background-color: var(--tile); overflow: clip; isolation: isolate; transition: scale .6s var(--e-spring); }
+.tile p { color: var(--dim); }
+.tile h3 + p, .tile h2 + p { margin-top: 10px; }
+.kicker { margin-bottom: 10px; font-weight: 500; color: var(--dim); }
+.tile > img, .project summary > img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; transition: scale 1.1s var(--e-out); }
+.dark.tile p, .dark .teaser { color: #d8d8d8; }
+@media (hover: hover) {
+  a.tile:hover > img, .project summary:hover > img { scale: 1.035; }
+  a:hover > .arrow, a:hover .quote .arrow { translate: 5px 0; }
+  .post:hover .shot { scale: 1.04; }
+}
+a.tile:active { scale: .985; transition-duration: .09s; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 12px 0; }
+.tile--tall { aspect-ratio: 1 / 1.22; max-height: 900px; width: 100%; height: auto; align-items: center; text-align: center; padding-top: clamp(36px, 4.4vw, 64px); }
+.tile--tall p { max-width: 27em; }
+.tile--tall .btn { margin-top: 20px; }
+.tile--tall > img { object-position: 50% 100%; }
+.tile--tall:last-child > img { top: auto; height: 74%; object-position: 50% 0; }
+/* Words over a photo get a shade behind them. */
+.photo > .tile::after, .project.photo summary::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(0,0,0,.72), rgba(0,0,0,.3) 38%, transparent 55%); }
+
+.head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 24px; margin-bottom: clamp(26px, 3.4vw, 44px); }
+.more { padding-block: 10px; font-weight: 500; }
+.bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.w2 { grid-column: span 2; } .w3 { grid-column: span 3; } .w4 { grid-column: span 4; } .w6 { grid-column: span 6; }
+.bento .tile { min-height: 430px; }
+.w6 .tile { min-height: 520px; }
+.quote { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 20px; font-weight: 500; }
+.photo > .tile { justify-content: end; }
+.photo > .tile > :is(h3, p) { max-width: 42%; }
+.photo > .tile .quote { margin-top: 0; justify-content: start; gap: 8px; }
+.photo > .tile::after { background: linear-gradient(90deg, rgba(0,0,0,.6), transparent 60%); }
+.photo > .tile > img { object-position: 100% 30%; }
+.river > .tile > img { left: auto; right: 0; width: 62%; object-position: 50% 26%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%); }
+
+/* Drawings. The finished drawing is the default; .wait, added by site.js to
+   what is still below the fold, holds each at its start. */
+.art { width: 100%; height: auto; margin-bottom: 28px; fill: none; stroke: var(--fg); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.art .faint { stroke: var(--line); stroke-width: 1.5; }
+.art * { transition: transform 1s var(--e-spring), translate 1s var(--e-spring), scale .8s var(--e-spring), opacity .4s var(--e-out), stroke-dashoffset 1.6s var(--e-out) .15s; }
+.art-wash { border-radius: 10px; overflow: clip; }
+.art-wash .slab { stroke: #bdbdbd; stroke-width: 1.5; fill: #fff; }
+.art-wash .dirt { stroke: none; fill: rgba(0,0,0,.62); }
+.art-wash mask path { stroke-dasharray: 1; transition-duration: 2.2s; }
+.wait .art-wash mask path, .wait .art-tutoring :is(.curve, .tangent) { stroke-dashoffset: 1; }
+.art-garden path { fill: var(--tile); }
+.art-garden path:not(.ground) { translate: 0 0; transition-delay: calc(var(--i) * 35ms); }
+.wait .art-garden path:not(.ground) { translate: calc((var(--i) - 10) * 14px) -270px; }
+.art-tutoring :is(.curve, .tangent) { stroke-dasharray: 1; }
+.art-tutoring .curve { stroke-width: 5; }
+.art-tutoring .tangent { transition-delay: .9s; }
+.art-tutoring circle { fill: var(--fg); transform-box: fill-box; transform-origin: center; transition-delay: 1.3s; }
+.wait .art-tutoring circle { scale: 0; }
+.art-printing > path:not(.faint) { stroke-width: 9; transition-delay: calc(var(--i) * 70ms); }
+.wait .art-printing > path:not(.faint) { opacity: 0; }
+.art-printing .nozzle { fill: var(--fg); transition: translate 1.25s linear; }
+.wait .art-printing .nozzle { translate: 0 212px; }
+.art-pc rect { fill: var(--fg); }
+.art-pc .stick { translate: 0 22px; }
+.wait .art-pc .stick { translate: 0 -50px; }
+.art-pc .slot { fill: var(--tile); }
+.art-rack rect { fill: #fff; }
+.art-rack circle { fill: var(--fg); stroke: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .rise:not(.wait) .art-rack circle { animation: blink 2.4s steps(2, jump-none) 4; animation-delay: calc(var(--i) * .37s); }
+}
+@keyframes blink { 50% { opacity: .15; } }
+
+/* The jobs as objects (3d/jobs.js): floating on the home page, and as stills. */
+.toy { width: 100%; height: auto; margin: -8px 0 14px; transition: scale .8s var(--e-spring), rotate .8s var(--e-spring); }
+.tile > .toy { max-width: 380px; margin-inline: auto; position: static; z-index: 0; height: auto; object-fit: contain; }
+.record > .toy { width: min(100%, 460px); max-width: none; margin: 0 auto 26px; }
+.wait .toy { scale: .7; rotate: -14deg; }
+@media (hover: hover) { a.tile:hover .toy, a.tile:hover > .toy { scale: 1.06; rotate: 3deg; } }
+.toys { position: relative; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; overflow: clip; isolation: isolate; text-align: center; background: radial-gradient(60% 60% at 50% 45%, #1d1d1d, #000); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.toys canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; transition: opacity .15s linear; }
+.toys canvas.on { opacity: 1; }
+/* Without 3D, a photograph of the same thing. */
+.toys > noscript { display: none; }
+.toys.is-still { background: #000 url(images/bw/toys-wide.webp) center / cover; }
+.toys-text { padding: 90px var(--gut); pointer-events: none; }
+.toys-text a { pointer-events: auto; }
+.toys-text h1 { max-width: 9em; font-size: clamp(50px, 7.4vw, 108px); }
+.toys-text p { margin-top: 20px; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.4; color: #dedede; }
+.toys-text .actions { justify-content: center; }
+.job-label { position: absolute; left: 0; top: 0; padding: 9px 16px; border-radius: 99px; font-size: 15px; font-weight: 500; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s var(--e-out); }
+.job-label.on { opacity: 1; }
+.ghost { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .35s var(--e-out); }
+.ghost.on { opacity: 1; }
+.ghost svg { display: block; width: 34px; height: 34px; margin: -3px 0 0 -7px; fill: #fff; stroke: #000; stroke-width: 1.4; stroke-linejoin: round; filter: drop-shadow(0 4px 7px rgba(0,0,0,.55)); transform-origin: 20% 10%; transition: scale .35s var(--e-bounce); }
+.ghost.press svg { scale: .8; transition-duration: .09s; }
+.ghost i { position: absolute; left: -27px; top: -27px; width: 54px; height: 54px; border: 2px solid #fff; border-radius: 50%; opacity: 0; }
+.ghost.press i { animation: ring .6s var(--e-out); }
+@keyframes ring { from { opacity: .95; scale: .25; } to { opacity: 0; scale: 1.5; } }
+/* The same seven as plain links. Out of sight while the objects do the job;
+   they show for anyone tabbing to them, and when there is no 3D. */
+.toys:not(.is-still) .job-links:not(:focus-within) { opacity: 0; pointer-events: none; }
+.job-links { position: absolute; inset: auto 0 22px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-inline: var(--gut); font-size: 15px; font-weight: 500; }
+.job-links a { padding: 10px 15px; border-radius: 99px; background: linear-gradient(150deg, rgba(120,120,120,.55), rgba(44,44,44,.6)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), inset 1px 1.5px 1px -.5px rgba(255,255,255,.6); transition: background-color .2s var(--e-out), color .2s var(--e-out); }
+.job-links a:hover { background: #fff; color: #000; }
+@media (prefers-reduced-motion: no-preference) {
+  .toys-text > * { animation: arrive .9s var(--e-spring) backwards; }
+  .toys-text > :nth-child(2) { animation-delay: .09s; } .toys-text > :nth-child(3) { animation-delay: .18s; }
+}
+
+/* The homelab. Plain steps down the page; once 3d/homelab.js is running they
+   take turns beside a model that builds itself as you scroll. */
+.lab { background: #f4f4f4; scroll-margin-top: 0; }
+.lab canvas { display: none; }
+.lab .stage { display: grid; gap: 48px; width: min(var(--page), 100% - 2 * var(--gut)); margin-inline: auto; padding-block: var(--gap); }
+.step p { margin-top: 14px; max-width: 24em; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.4; color: var(--dim); }
+.lab .rig { width: min(100%, 620px); height: auto; }
+.lab .steps { display: grid; gap: 48px; }
+.lab:not(.is-tall) .turn { display: none; }
+.lab.is-tall .rig { display: none; }
+.lab.is-tall .steps { display: block; }
+@media (min-width: 821px) { .lab:not(.is-tall) .stage { grid-template-columns: 1fr 1fr; align-items: start; } .lab:not(.is-tall) .rig { order: 2; position: sticky; top: 110px; } }
+.lab.is-tall { height: 380vh; }
+.part { position: absolute; left: 0; top: 0; padding: 7px 13px; border-radius: 99px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1), 0 8px 20px -10px rgba(0,0,0,.45); font-size: 14px; font-weight: 500; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .3s var(--e-out); }
+.part.on { opacity: 1; transition-delay: calc(var(--i) * 90ms); }
+.lab.is-tall .stage { position: sticky; top: 0; display: block; width: 100%; height: 100vh; height: 100svh; padding: 0; overflow: clip; }
+.lab.is-tall canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.lab.is-tall .step { position: absolute; left: max(var(--gut), 50% - var(--page) / 2); top: 50%; width: min(30%, 380px); translate: 0 calc(-50% + 30px); opacity: 0; visibility: hidden; transition: opacity .3s var(--e-out), translate .7s var(--e-spring), visibility 0s .3s; }
+.lab.is-tall .step.on, .lab.is-tall:not(.is-3d) .step:first-of-type { opacity: 1; visibility: visible; translate: 0 -50%; transition-delay: .12s, .12s, 0s; }
+.lab.can-turn .stage { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+
+.posts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.post { height: 100%; }
+.by { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.by img { width: 36px; height: 36px; border-radius: 50%; }
+.tile.post > img.shot { position: static; inset: auto; height: auto; object-fit: contain; border-radius: 0; width: 100%; height: auto; margin-block: auto; transition: scale .5s var(--e-spring); }
+.post p { margin-bottom: 12px; font-size: clamp(25px, 2.25vw, 32px); font-weight: 600; line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; color: var(--fg); }
+.post .quote { margin: 0; font-weight: 400; font-size: 17px; color: var(--dim); }
+.posts > :nth-child(2) .post { background: #000; --fg: #fff; --dim: #b4b4b4; color: #fff; }
+.hire { min-height: 600px; justify-content: center; align-items: flex-start; padding: clamp(28px, 5vw, 72px); }
+.hire > :is(h2, p) { max-width: 33%; }
+.hire .btn { margin-top: 24px; }
+/* The four KidsHustle screens, held like a hand of cards. */
+/* The screenshots are held like a hand of cards. The one being pointed at is
+   drawn: up, straight and in front. site.js picks it. */
+.fan { --w: clamp(150px, 17.5vw, 246px); --gap: .64; position: absolute; z-index: -1; right: 0; top: 0; bottom: 0; width: calc(var(--w) * (1.35 + 3 * var(--gap))); }
+.fan img { position: absolute; left: calc(50% - var(--w) / 2); top: 92px; width: var(--w); height: auto; border-radius: 22px; box-shadow: 0 0 0 1px #3a3a3a, 0 24px 50px -14px #000; translate: calc(var(--c) * var(--gap) * var(--w)) calc(var(--c) * var(--c) * 9px); rotate: calc(var(--c) * 5deg); transition: rotate .6s var(--e-spring), translate .6s var(--e-spring), filter .3s; }
+.fan :nth-child(1) { --c: -1.5; } .fan :nth-child(2) { --c: -.5; } .fan :nth-child(3) { --c: .5; } .fan :nth-child(4) { --c: 1.5; }
+.wait .fan img { rotate: 0deg; translate: 0 60px; }
+.fan .drawn { z-index: 2; rotate: 0deg; translate: calc(var(--c) * var(--gap) * var(--w)) -62px; }
+.fan:has(.drawn) img:not(.drawn) { filter: brightness(.55); }
+
+/* ------------------------------------------------------------------ about */
+.skills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 24px; }
+.skills li { padding: 20px 0 34px; border-top: 1px solid var(--edge); font-size: clamp(18px, 1.7vw, 22px); font-weight: 500; }
+.projects { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.project { padding: 0; height: auto; interpolate-size: allow-keywords; }
+.project summary { position: relative; display: flex; flex-direction: column; justify-content: end; min-height: 560px; padding: clamp(24px, 2.4vw, 34px); cursor: pointer; list-style: none; isolation: isolate; }
+.project summary::-webkit-details-marker { display: none; }
+.project summary:focus-visible { outline-offset: -7px; border-radius: 26px; }
+.turntable { position: relative; height: 331px; margin: 0 auto 26px; width: 100%; touch-action: pan-y; }
+.turntable canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .4s var(--e-out); }
+.turntable canvas, canvas.toy { -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+.turntable .rig { margin-bottom: 0 !important; transition: opacity .4s var(--e-out); }
+.turntable .hint { position: absolute; left: 50%; bottom: 0; translate: -50% 0; padding: 6px 13px; border-radius: 99px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); font-size: 14px; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity .4s var(--e-out); }
+.turntable.is-3d { cursor: grab; user-select: none; -webkit-user-select: none; }
+.turntable.is-3d canvas, .turntable.is-3d .hint { opacity: 1; }
+.turntable.is-3d .rig { opacity: 0; }
+.project .rig, .record .rig { width: min(100%, 460px); height: auto; margin: auto; }
+.record .rig { position: static; z-index: 0; width: auto; max-width: 100%; height: 331px; margin: 0 auto 26px; object-fit: contain; }
+.project summary > .rig { position: static; z-index: 0; width: auto; max-width: 100%; height: 400px; object-fit: contain; margin: -10px auto 14px; }
+.project.photo summary { overflow: clip; }
+.project.photo summary::after { background: linear-gradient(transparent 40%, rgba(0,0,0,.9) 82%, #000 97%); bottom: -1px; }
+.teaser { margin-top: 8px; padding-right: 64px; color: var(--dim); }
+.plus { position: absolute; right: 24px; bottom: 24px; width: 44px; height: 44px; padding: 11px; border-radius: 50%; background: var(--fg); fill: none; stroke: var(--bg); stroke-width: 2.4; stroke-linecap: round; transition: rotate .6s var(--e-bounce); }
+.project[open] .plus { rotate: 135deg; }
+.project > p { padding: 4px clamp(24px, 2.4vw, 34px) 34px; }
+.project::details-content { block-size: 0; overflow-y: clip; opacity: 0; transition: block-size .55s var(--e-spring), opacity .3s var(--e-out), content-visibility .55s allow-discrete; }
+.project[open]::details-content { block-size: auto; opacity: 1; }
+
+/* ------------------------------------------------------------- experience */
+.records { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (min-width: 821px) {
+  .record.school { grid-column: 1 / -1; }
+  .record.school .grades { grid-template-columns: repeat(8, 1fr); }
+}
+/* An empty stage. Four lamps swing slowly, two to each half. */
+.record .cover.beams { position: relative; overflow: hidden; background: #050505; }
+.beams i { position: absolute; top: -8%; left: calc(var(--x) * 1%); width: 46%; height: 104%; margin-left: -23%; background: linear-gradient(rgba(255,255,255,.62), rgba(255,255,255,.07) 82%, transparent); clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%); transform-origin: 50% 0; rotate: var(--a); mix-blend-mode: screen; animation: swing 7s ease-in-out infinite alternate; animation-delay: var(--w); }
+.beams i:nth-child(1) { --x: 14; --a: -14deg; --w: -1s; } .beams i:nth-child(2) { --x: 38; --a: 9deg; --w: -4s; }
+.beams i:nth-child(3) { --x: 62; --a: -9deg; --w: -6s; } .beams i:nth-child(4) { --x: 86; --a: 14deg; --w: -2.5s; }
+.beams b { position: absolute; inset: auto 0 0; height: 24%; background: radial-gradient(60% 90% at 28% 40%, rgba(255,255,255,.5), transparent), radial-gradient(60% 90% at 72% 40%, rgba(255,255,255,.5), transparent), #0b0b0b; }
+@keyframes swing { to { rotate: calc(var(--a) * -.75); } }
+@media (prefers-reduced-motion: reduce) { .beams i { animation: none; } }
+.record h2 { font-size: clamp(28px, 2.9vw, 40px); }
+.record .meta { margin: 10px 0 14px; font-size: 15px; }
+.record > p + p, .record div > p + p { margin-top: 14px; }
+.record .art { width: 66%; margin: 6px auto 36px; }
+.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: clamp(28px, 4vw, 64px); padding: clamp(24px, 4.4vw, 64px); }
+.wide > div { flex: 0 1 36%; }
+.wide figure { flex: 1 1 64%; min-width: 0; }
+figcaption { margin-top: 18px; font-size: 15px; color: var(--dim); text-align: center; }
+/* The four screens start fanned like a hand of cards and deal out in a row. */
+.phones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.phones img { width: 100%; height: auto; border-radius: 16px; transform-origin: 50% 90%; transition: transform 1.1s var(--e-spring); }
+.wait .phones img { transform: translateX(calc(var(--c) * 105%)) rotate(calc(var(--c) * -10deg)) scale(.82); }
+.phones :nth-child(1) { --c: 1.5; } .phones :nth-child(2) { --c: .5; } .phones :nth-child(3) { --c: -.5; } .phones :nth-child(4) { --c: -1.5; }
+.record .cover { position: static; z-index: 0; width: calc(100% + 2 * clamp(24px, 2.4vw, 34px)); margin: calc(-1 * clamp(24px, 2.4vw, 34px)) calc(-1 * clamp(24px, 2.4vw, 34px)) 28px; height: auto; aspect-ratio: 1.35; }
+.grades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px 12px; margin-top: auto; padding-top: 34px; }
+.grades div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.grades dt { font-size: 14px; line-height: 1.25; color: var(--dim); }
+.grades dd { font-size: clamp(52px, 7.4vw, 108px); font-weight: 600; line-height: 1.05; letter-spacing: -.05em; }
+
+/* --------------------------------------------------------------- services */
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px clamp(24px, 4vw, 56px); }
+.facts dt { margin-bottom: 10px; font-size: clamp(22px, 2.1vw, 28px); font-weight: 600; letter-spacing: -.028em; }
+.facts dd { color: var(--dim); }
+.promises { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(24px, 5vw, 72px); }
+.promises li { padding: 26px 0 40px; border-top: 1px solid var(--edge); color: var(--dim); }
+.promises strong { display: block; margin-bottom: 6px; font-size: clamp(20px, 1.8vw, 24px); font-weight: 600; letter-spacing: -.024em; color: var(--fg); }
+
+.book { max-width: 760px; scroll-margin-top: 90px; }
+.book > h2 { margin-bottom: 14px !important; }
+.book > p { font-size: 19px; color: var(--dim); }
+.booking { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 34px; }
+.booking > * { grid-column: 1 / -1; }
+.booking > .field:nth-of-type(-n+4) { grid-column: auto; }
+.field { display: grid; gap: 7px; align-content: start; }
+.field label { font-weight: 500; }
+.field-note { font-weight: 400; color: var(--dim); }
+.booking :is(input, select, textarea) { width: 100%; min-height: 54px; padding: 13px 16px; font: inherit; color: #000; background-color: #fff; border: 1px solid var(--edge); border-radius: 14px; transition: box-shadow .3s var(--e-out); }
+.booking :is(input, select, textarea):focus { outline: none; border-color: #000; box-shadow: 0 0 0 3px rgba(0,0,0,.28); }
+.booking select { appearance: none; -webkit-appearance: none; padding-right: 46px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 14px center / 20px no-repeat; }
+.booking textarea { resize: vertical; min-height: 130px; }
+.booking .btn { justify-self: start; min-height: 54px; padding: 0 28px; }
+.btn[disabled] { opacity: .6; cursor: progress; }
+.form-notice { padding: 14px 16px; border: 1px dashed var(--edge); border-radius: 14px; }
+.form-status:empty { display: none; }
+.form-status { padding: 14px 18px; border-radius: 14px; background: #000; color: #fff; }
+.form-status.is-new { animation: arrive .55s var(--e-spring); }
+.form-small, .book .alt { font-size: 15px; color: var(--dim); }
+.book .alt { margin-top: 18px; }
+.honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.honeypot input { min-height: 0; padding: 0; width: 1px; }
+@keyframes picked { from { box-shadow: 0 0 0 0 rgba(0,0,0,.5); } to { box-shadow: 0 0 0 16px rgba(0,0,0,0); } }
+.is-picked select { animation: picked .95s var(--e-out) .6s 2 backwards; }
+
+footer { padding: 26px var(--gut) 34px; text-align: center; font-size: 14px; color: var(--dim) !important; }
+
+/* Below the fold, things wait, then arrive as they are scrolled to. */
+.rise { transition: opacity .5s var(--e-out) var(--d, 0s), translate .9s var(--e-spring) var(--d, 0s), scale .6s var(--e-spring); }
+/* The one true colour in a picture arrives after the picture does. */
+main img[src*="/pop/"] { transition: filter .9s var(--e-out); }
+main img.grey { filter: grayscale(1); }
+.rise.wait { opacity: 0; translate: 0 44px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Between pages the bar holds still and the tab slides to its new place. */
+  /* Tied to the scroll by the browser itself, off the main thread. */
+  @supports (animation-timeline: view()) {
+    .intro { animation: ink linear both; animation-timeline: view(); animation-range: cover 8% cover 40%; }
+    @keyframes ink { from { opacity: .3; translate: 0 50px; } }
+    .contact img { animation: drift linear both; animation-timeline: view(); }
+    @keyframes drift { from { transform: scale(1.14); } to { transform: none; } }
+    .hero img { animation: leave linear both; animation-timeline: view(); animation-range: exit; }
+    @keyframes leave { to { transform: translateY(12%); } }
   }
-  .ticket .price {
-    animation: stamp 0.32s var(--e-out) backwards;
-    animation-delay: calc(var(--land-delay, 0s) + 0.62s);
-  }
-  .land-wait .price { animation: none; }
+}
 
-  /* A route card's arrow leans the way it goes when the card is pointed at. */
-  .go-arrow { display: inline-block; transition: translate 0.4s var(--e-spring); }
-  .route:focus-visible .go-arrow { translate: 4px 0; }
-  @media (hover: hover) { .route:hover .go-arrow { translate: 4px 0; } }
+/* ------------------------------------------------------------- photo desk */
+.desk { padding-top: 0; }
+main > .desk .desk-track { margin-top: -62px; }
+main > .desk { margin-top: 0; }
+.section-label { margin: 40px 0 22px; }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.photo-grid .photo { border-radius: 20px; overflow: clip; }
+.photo-grid img { width: 100%; height: auto; }
+.is-replaced { display: none !important; }
+.desk-track {
+  position: relative;
+  height: 190vh;
+  height: 190svh;
+}
 
-  /* The header photo can be grabbed; pointing at it lifts the tape the way a
-     card's does, which is the hint that it comes away. */
-  .profile-tape { transition: translate 0.4s var(--e-spring), rotate 0.4s var(--e-spring); }
-  .profile-card.is-flickable:has(.profile-photo:hover) .profile-tape { translate: 0 -2px; rotate: -4deg; }
+.desk-stage {
+  --cw: 160px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  overflow: clip;
+  /* Keeps the prints' z-index inside the desk, under the photo viewer. */
+  isolation: isolate;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
 
-  /* Arriving from a service ticket, the job is already chosen. One ring
-     ripples out from the picker so the visitor sees it was filled in for
-     them and can change it. Flat ring, no blur. */
-  @keyframes picked {
-    0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--terra-text) 55%, transparent); }
-    100% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--terra-text) 0%, transparent); }
-  }
-  .booking .is-picked select { animation: picked 0.9s var(--e-out) 0.6s 2 backwards; }
+.desk-hint {
+  position: absolute;
+  top: 92px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  max-width: 60ch;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #d0d0d0;
+  pointer-events: none;
+}
 
-  /* Photo viewer: the scrim fades up and the photo rises into it. Stepping
-     to the next or previous photo slides the new one in from that side
-     (gallery.js sets --from-x), so the direction of travel is visible. */
-  .lightbox { animation: scrim-in 0.2s var(--e-out); }
-  @keyframes scrim-in { from { opacity: 0; } }
-  .lightbox-stage { animation: viewer-in 0.45s var(--e-spring); }
-  @keyframes viewer-in { from { opacity: 0; scale: 0.96; translate: 0 10px; } }
-  .lightbox-stage img.is-in { animation: photo-in 0.4s var(--e-spring); }
-  @keyframes photo-in { from { opacity: 0; translate: var(--from-x, 0px) 0; } }
+.desk-tools {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  translate: -50% 0;
+  z-index: 900;
+  transition: opacity 0.2s var(--e-out), visibility 0s linear 0s;
+}
+[data-mode="index"] .desk-tools {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s var(--e-out), visibility 0s linear 0.2s;
+}
 
-  /* A tap on a phone has no hover to answer it, so a card gives under the
-     finger instead: pressed in, then back with a small pop. */
-  @media (hover: none) {
-    .ticket, .route, .project { transition: scale 0.4s var(--e-bounce); }
-    .ticket:active, .route:active, .project:active { scale: 0.985; transition-duration: 0.08s; }
-  }
+.print {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--cw);
+  height: calc(var(--cw) * 1.22);
+  transform-origin: 50% 50%;
+  will-change: transform;
+  visibility: hidden;
+  cursor: grab;
+}
+/* On a touch screen a vertical swipe still scrolls the page (which is what
+   sorts the pile); only a sideways swipe throws a print. */
+[data-mode="pile"] .print { touch-action: pan-y; }
+[data-mode="index"] .print { cursor: pointer; }
+.print.is-held { cursor: grabbing; }
 
-  /* The signature is written rather than faded in: a clip runs across it
-     the way a pen would. */
-  @keyframes write {
-    from { clip-path: inset(-30% 100% -30% -10%); }
-    to { clip-path: inset(-30% -10% -30% -10%); }
-  }
-  .signature { animation: write 0.9s var(--e-out) 0.1s backwards; }
+/* A flat flip (scaleX through zero) rather than a 3D one: no backface
+   tricks to go wrong while a print is mid-throw. */
+/* The one curve outside the three tokens: the faces swap at the halfway
+   mark (the 0.3s visibility delay on .print-face), so the turn has to be
+   symmetric and cross zero exactly at half time. A spring would show the
+   wrong face. */
+.print-inner {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.print.is-flipped .print-inner { transform: scaleX(-1); }
 
-  /* Each ticket's icon acts out its job once when the ticket is pointed at
-     or focused: the wash arrows turn, the sprout grows, the cap is tossed,
-     the paw pats, the print builds up in layers, the screen switches on and
-     the lens snaps open. */
-  .icon svg, .icon svg * { transform-box: fill-box; transform-origin: center; }
-  @keyframes icon-turn { from { rotate: -180deg; } }
-  @keyframes icon-grow { from { scale: 1 0.35; } }
-  @keyframes icon-toss {
-    40% { translate: 0 -5px; rotate: -14deg; }
-  }
-  @keyframes icon-pat {
-    30% { translate: -1px -3px; rotate: -12deg; }
-    60% { translate: 0 0; rotate: 0deg; }
-    75% { translate: 0 -1px; }
-  }
-  @keyframes icon-pop { from { scale: 0; opacity: 0; } }
-  @keyframes icon-boot { from { scale: 1 0.08; opacity: 0.4; } }
-  /* The sprout grows from the ground, not from its middle. */
-  .ticket:has([href*="job=garden#"]) .icon svg { transform-origin: 50% 90%; }
-  @media (hover: hover) {
-    .ticket:hover:has([href*="job=wash#"]) .icon svg { animation: icon-turn 0.6s var(--e-spring); }
-    .ticket:hover:has([href*="job=garden#"]) .icon svg { animation: icon-grow 0.5s var(--e-bounce); }
-    .ticket:hover:has([href*="job=tutoring#"]) .icon svg { animation: icon-toss 0.5s var(--e-out); }
-    .ticket:hover:has([href*="job=dog#"]) .icon svg { animation: icon-pat 0.5s var(--e-out); }
-    .ticket:hover:has([href*="job=printing#"]) .icon svg > * { animation: icon-pop 0.35s var(--e-bounce) backwards; }
-    .ticket:hover:has([href*="job=pc#"]) .icon svg > rect { animation: icon-boot 0.35s var(--e-spring); }
-    .ticket:hover:has([href*="job=photography#"]) .icon svg > circle { animation: icon-pop 0.4s var(--e-bounce); }
-  }
-  .ticket:has([href*="job=wash#"]:focus-visible) .icon svg { animation: icon-turn 0.6s var(--e-spring); }
-  .ticket:has([href*="job=garden#"]:focus-visible) .icon svg { animation: icon-grow 0.5s var(--e-bounce); }
-  .ticket:has([href*="job=tutoring#"]:focus-visible) .icon svg { animation: icon-toss 0.5s var(--e-out); }
-  .ticket:has([href*="job=dog#"]:focus-visible) .icon svg { animation: icon-pat 0.5s var(--e-out); }
-  .ticket:has([href*="job=printing#"]:focus-visible) .icon svg > * { animation: icon-pop 0.35s var(--e-bounce) backwards; }
-  .ticket:has([href*="job=pc#"]:focus-visible) .icon svg > rect { animation: icon-boot 0.35s var(--e-spring); }
-  .ticket:has([href*="job=photography#"]:focus-visible) .icon svg > circle { animation: icon-pop 0.4s var(--e-bounce); }
-  .ticket .icon svg > :nth-child(2) { animation-delay: 0.07s; }
-  .ticket .icon svg > :nth-child(3) { animation-delay: 0.14s; }
-  .ticket .icon svg > :nth-child(4) { animation-delay: 0.21s; }
+.print-face {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  border: 1px solid #d4d4d4;
+  border-radius: 8px;
+  box-shadow: 0 1px 1px rgba(0,0,0,0.1), 0 6px 16px -8px rgba(0,0,0,0.35);
+  transition: box-shadow 0.2s var(--e-out), visibility 0s linear 0.3s;
+}
+.print.is-flipped .print-front,
+.print:not(.is-flipped) .print-back { visibility: hidden; }
+.print.is-held .print-face { box-shadow: 0 2px 2px rgba(0,0,0,0.1), 0 22px 34px -14px rgba(0,0,0,0.5); }
 
-  /* Turning a print over lifts it off the desk: it rises and its shadow
-     spreads at the halfway point, then it is set back down. desk.js adds
-     .has-turned on the first turn, so the prints do not all lift on load.
-     Two names, so the lift replays whichever way it turns. */
-  @keyframes turn-over { 50% { scale: 1.1; } }
-  @keyframes turn-back { 50% { scale: 1.1; } }
-  @keyframes turn-shadow { 50% { box-shadow: 0 2px 2px rgba(43,42,38,0.1), 0 26px 36px -14px rgba(43,42,38,0.5); } }
-  .print.has-turned.is-flipped .print-inner { animation: turn-over 0.6s var(--e-out); }
-  .print.has-turned:not(.is-flipped) .print-inner { animation: turn-back 0.6s var(--e-out); }
-  .print.has-turned .print-face { animation: turn-shadow 0.6s var(--e-out); }
+.print .photo {
+  position: absolute;
+  left: 6%;
+  top: calc(var(--cw) * 0.06);
+  width: 88%;
+  height: calc(var(--cw) * 0.88);
+  display: block;
+  overflow: hidden;
+  background: #d4d4d4;
+  -webkit-user-drag: none;
+}
+.print .photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
 
-  /* Paper does not move on paper. Cards still waiting to land would print
-     blank, and scroll-linked parts would print half drawn, so print shows
-     everything finished. */
-  @media print {
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-    .land-wait { opacity: 1; }
-    .section-label, .home-intro, .timeline, .record-photos { --p: 1 !important; }
-    .timeline .section-label.is-pending::before { background: var(--terra-text); border-color: var(--terra-text); scale: 1; }
-  }
+.print-name {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 0;
+  height: calc(var(--cw) * 0.28);
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: max(13px, calc(var(--cw) * 0.1));
+  line-height: 1;
+  color: #000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.print-tape {
+  position: absolute;
+  width: calc(var(--cw) * 0.3);
+  height: calc(var(--cw) * 0.11);
+  background: rgba(255,255,255,.42);
+  -webkit-backdrop-filter: blur(2px) brightness(1.15);
+  backdrop-filter: blur(2px) brightness(1.15);
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), 0 2px 5px rgba(0,0,0,.25);
+  pointer-events: none;
+}
+.print-tape--top { left: 50%; top: 0; transform: translate(-50%, -45%) rotate(-3deg); }
+.print-tape--corner { left: -5%; top: 1%; transform: rotate(-35deg); }
+.print-tape--side { right: -6%; top: 30%; transform: rotate(80deg); }
+
+.print-back {
+  transform: scaleX(-1);
+  padding: 10% 9%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+}
+.print-kicker {
+  font-size: max(10px, calc(var(--cw) * 0.06));
+  color: #666;
+}
+.print-title {
+  font-weight: 600;
+  font-size: max(14px, calc(var(--cw) * 0.11));
+  line-height: 1.15;
+  margin-top: 4px;
+}
+.print-kind {
+  font-size: max(12px, calc(var(--cw) * 0.075));
+  color: #555;
+}
+.print-note {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed #d4d4d4;
+  font-size: max(12px, calc(var(--cw) * 0.08));
+  line-height: 1.35;
+  color: #000;
+}
+
+/* Keyboard route to turning a print over. Out of sight until it has focus,
+   because a pointer turns a print over by tapping it. */
+.print-key {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 50%);
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #000;
+  background: #fff;
+  border: 1px solid #767676;
+  border-radius: 100px;
+  padding: 6px 12px;
+  min-height: 32px;
+  white-space: nowrap;
+}
+.print-key:focus-visible { opacity: 1; pointer-events: auto; }
+.print .photo:focus-visible { outline-offset: -3px; }
+
+/* Turning a print over lifts it off the desk: it rises and its shadow
+   spreads at the halfway point, then it is set back down. desk.js adds
+   .has-turned on the first turn, so the prints do not all lift on load.
+   Two names, so the lift replays whichever way it turns. */
+@keyframes turn-over { 50% { scale: 1.1; } }
+@keyframes turn-back { 50% { scale: 1.1; } }
+@keyframes turn-shadow { 50% { box-shadow: 0 2px 2px rgba(0,0,0,0.1), 0 26px 36px -14px rgba(0,0,0,0.5); } }
+.print.has-turned.is-flipped .print-inner { animation: turn-over 0.6s var(--e-out); }
+.print.has-turned:not(.is-flipped) .print-inner { animation: turn-back 0.6s var(--e-out); }
+.print.has-turned .print-face { animation: turn-shadow 0.6s var(--e-out); }
+
+
+/* Photo viewer: glass buttons over black. */
+body.lightbox-open { overflow: hidden; }
+.lightbox { position: fixed; inset: 0; z-index: 50; display: grid; grid-template: 72px minmax(0, 1fr) 72px / 1fr 56px 56px 1fr; gap: 0 12px; background: rgba(0,0,0,.72); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); animation: fade .25s var(--e-out); }
+.lightbox[hidden] { display: none; }
+@keyframes fade { from { opacity: 0; } }
+.lightbox-stage { grid-area: 2 / 1 / 3 / -1; display: grid; grid-template-rows: minmax(0, 1fr) auto; place-items: center; gap: 12px; padding: 0 16px; min-height: 0; animation: arrive .65s var(--e-spring); }
+.lightbox-stage img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; border-radius: 22px; }
+.lightbox.is-loading .lightbox-stage img { opacity: .25; }
+.lightbox-stage img.is-in { animation: photo-in .5s var(--e-spring); }
+@keyframes photo-in { from { opacity: 0; translate: var(--from-x, 0px) 0; } }
+.lightbox-caption, .lightbox-status { font-size: 15px; text-align: center; max-width: 60ch; }
+.lightbox-status { position: absolute; inset: auto 16px 84px; margin: auto; }
+.lightbox-status:empty { display: none; }
+.lightbox button { place-self: center; min-width: 52px; height: 52px; padding: 0 20px; border: 0; border-radius: 100px; background: rgba(255,255,255,.14); color: #fff; font: inherit; font-weight: 500; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), inset 1px 1.5px 1px rgba(255,255,255,.6); cursor: pointer; transition: scale .55s var(--e-spring), background .2s var(--e-out); }
+.lightbox button:hover { background: rgba(255,255,255,.28); }
+.lightbox button:active { scale: .92; transition-duration: .09s; }
+.lightbox .lightbox-close { grid-area: 1 / 4; justify-self: end; margin-right: 16px; }
+.lightbox .lightbox-nav { padding: 0; width: 52px; font-size: 26px; }
+.lightbox .lightbox-prev { grid-area: 3 / 2; }
+.lightbox .lightbox-next { grid-area: 3 / 3; }
+
+
+@media (max-width: 820px) {
+  .bar { inset: 10px 14px auto; grid-template-columns: 1fr auto; }
+  .tabs { position: fixed; inset: auto 12px max(12px, env(safe-area-inset-bottom)); }
+  .tabs a { flex: 1 1 auto; min-height: 48px; padding: 0 4px; font-size: clamp(12px, 3.6vw, 15px); }
+  .tabs a.active { min-height: 42px; }
+  .me span { display: none; }
+  .me { padding: 5px; }
+  .hero-text { align-self: start; padding-block: 104px 0; }
+  .hero-text > :is(h1, h2, p) { max-width: none; }
+  .hero-text > p { max-width: 24em; }
+  .hero { min-height: 88vh; min-height: 88svh; }
+  .hero--home img, .hero--home canvas { object-position: 50% 100%; }
+  /* The photo is landscape: on a phone it stops at 4:5 so it stays sharp. */
+  .dogs { display: flex; flex-direction: column; align-items: stretch; min-height: 0; }
+  .dogs img { position: static; height: auto; aspect-ratio: 4 / 5; object-position: 57% 50%; }
+  .dogs::after { background: linear-gradient(rgba(0,0,0,.55), transparent 120px); z-index: 0; pointer-events: none; }
+  .dogs .hero-text { padding-block: 36px 72px; }
+  .hero:not(.hero--home, .hero--side, .dogs) img { inset: auto 0 0; height: 64%; object-position: 84% 50%; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
+  body::after { display: block; }
+  .contact { display: flex; flex-direction: column; align-items: stretch; gap: 48px; min-height: 0; }
+  .contact .day { position: static; order: 2; width: 100%; height: 58vh; height: 58svh; max-height: 640px; }
+  .contact .hero-text { padding-top: 76px; }
+  .pair, .projects, .records, .facts, .promises { grid-template-columns: minmax(0, 1fr); }
+  .tile { border-radius: 24px; }
+  .tile--tall { aspect-ratio: auto; min-height: 640px; }
+  .bento { grid-template-columns: minmax(0, 1fr); }
+  .bento > li { grid-column: 1; }
+  .bento .tile { min-height: 0; }
+  .photo > .tile, .w6 .tile { min-height: 560px; justify-content: start; }
+  .photo > .tile > :is(h3, p) { max-width: none; }
+  .photo > .tile > img, .river > .tile > img { inset: auto 0 0; width: 100%; height: 74%; object-position: 82% 50%; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
+  .river > .tile > img { object-position: 50% 20%; }
+  .photo > .tile::after { background: none; }
+  .photo > .tile { min-height: 600px; }
+  .photo > .tile > img.day { inset: auto 0 0; width: 100%; height: 66%; }
+  .photo > .tile:has(.day) > :is(h3, p, .quote) { max-width: none; }
+  .photo > .tile:has(.day) .quote { margin-top: 0; }
+  .photo > .tile .quote { margin-top: auto; }
+  .toys-text { padding: 0 20px 40px; }
+  .toys.is-still { background-image: url(images/bw/toys-tall.webp); }
+  .toys-text .actions { gap: 10px; }
+  .toys-text h1 { font-size: clamp(40px, 13.2vw, 60px); }
+  .job-links { display: none; }
+  .lab.is-tall .step { left: var(--gut); right: var(--gut); top: 92px; width: auto; translate: 0 30px; }
+  .lab.is-tall .step.on, .lab.is-tall:not(.is-3d) .step:first-of-type { translate: 0 0; }
+  .posts { grid-template-columns: minmax(0, 1fr); }
+  .post { height: auto; }
+  .hire { min-height: 700px; justify-content: flex-start; }
+  .hire > :is(h2, p) { max-width: none; }
+  .fan { --w: 156px; --gap: .43; right: 0; left: 0; top: auto; bottom: 0; width: auto; height: 392px; touch-action: pan-y; }
+  .fan img { top: 40px; }
+  .fan .drawn { translate: calc(var(--c) * var(--gap) * var(--w)) -14px; }
+  .part { padding: 5px 10px; font-size: 12px; }
+  .skills { grid-template-columns: 1fr 1fr; }
+  .project summary { min-height: 440px; }
+  .project summary > .rig { height: 320px; }
+  .wide { flex-direction: column; align-items: stretch; }
+  .phones { grid-template-columns: 1fr 1fr; }
+  .wait .phones img { transform: scale(.9); }
+  .booking > .field:nth-of-type(n) { grid-column: 1 / -1; }
+  .plain { padding-top: 96px; }
+  footer { padding-bottom: 96px; }
+}
+@media (min-width: 600px) and (max-width: 820px) {
+  .hero.dogs img { aspect-ratio: 16 / 11; }
+  .hero:not(.dogs, .hero--side) img { left: auto; right: 0; width: 560px; -webkit-mask-image: linear-gradient(transparent, #000 40%), linear-gradient(90deg, transparent, #000 34%); mask-image: linear-gradient(transparent, #000 40%), linear-gradient(90deg, transparent, #000 34%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .contact .day { width: min(520px, 100% - 2 * var(--gut)); height: 560px; margin-inline: auto; border-radius: 28px; margin-bottom: 40px; }
+  .bento { grid-template-columns: 1fr 1fr; }
+  .bento > .w4 { grid-column: 1 / -1; }
+  .bento > :is(.w2, .w3) { grid-column: auto; }
+  .bento > li:last-child { grid-column: 1 / -1; }
+  .photo > .tile { min-height: 420px; justify-content: end; }
+  .photo > .tile > img.day { inset: 0 0 0 auto; width: 50%; height: 100%; }
+  .photo > .tile:has(.day) > :is(h3, p, .quote) { max-width: 42%; }
+  .records { grid-template-columns: 1fr 1fr; }
+  .phones { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 380px) { h1 { font-size: 12.4vw; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .project::details-content { transition: none !important; }
+}
+/* Without real transparency the glass goes solid. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: #161616; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .on-light.glass { background: #fff; }
+}
+@media print {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .bar { position: static; }
+  .rise.wait { opacity: 1; translate: none; }
+}
+
+/* About and Experience open on a whole photo in a frame, beside the words. */
+.hero--side { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 48px; min-height: 0; padding: 108px max(var(--gut), 50% - var(--page) / 2) 64px; }
+.hero.hero--side > img { position: static; flex: none; width: min(42%, 500px); height: auto; aspect-ratio: 3 / 4; border-radius: 28px; object-position: 50% 50%; -webkit-mask-image: none; mask-image: none; animation: none; outline: 1px solid rgba(255,255,255,.14); outline-offset: -1px; }
+.hero--side .hero-text { width: auto; margin: 0; padding: 0; }
+.hero--side .hero-text > :is(h1, p) { max-width: 25em; }
+@media (max-width: 820px) {
+  .hero--side { flex-direction: column-reverse; align-items: stretch; gap: 32px; padding: 96px var(--gut) 40px; }
+  .hero.hero--side > img { width: min(100%, 520px); margin-inline: auto; }
+}

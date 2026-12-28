@@ -16,7 +16,6 @@
   var ANG_DRAG = 5;
   var STAGGER = 0.05; // each print leaves the pile a little after the last
   var TAPES = ['top', 'corner', 'side'];
-  var SWATCHES = ['--t-terra', '--t-pc', '--t-tutor', '--t-garden', '--t-print', '--t-wash'];
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -44,7 +43,7 @@
   var hint = el('p', 'desk-hint');
   hint.setAttribute('aria-live', 'polite');
   var tools = el('div', 'desk-tools');
-  var shuffleBtn = el('button', 'contact-btn contact-btn--ghost', 'Shuffle');
+  var shuffleBtn = el('button', 'btn', 'Shuffle');
   shuffleBtn.type = 'button';
   tools.appendChild(shuffleBtn);
   stage.appendChild(hint);
@@ -53,7 +52,6 @@
   var cards = links.map(function (a, i) {
     var name = a.dataset.name;
     var print = el('div', 'print');
-    print.style.setProperty('--accent', 'var(' + SWATCHES[i % SWATCHES.length] + ')');
     var inner = el('div', 'print-inner');
     var front = el('div', 'print-face print-front');
     var back = el('div', 'print-face print-back');
@@ -111,6 +109,8 @@
   var reduced = reducedMq.matches;
 
   function mobile() { return w < 520; }
+  // On narrow screens the tabs float along the bottom (styles.css).
+  function tabsBelow() { return window.innerWidth <= 820; }
 
   var hintState = '';
   function setHint() {
@@ -146,14 +146,14 @@
   function homePx(c) {
     var ch = cw * CARD_H;
     var x0 = cw * 0.6, x1 = w - cw * 0.6;
-    var y0 = 64 + ch / 2, y1 = h - 76 - ch / 2;
+    var y0 = Math.max(150, hint.offsetTop + hint.offsetHeight + 34) + ch / 2, y1 = h - (tabsBelow() ? 150 : 90) - ch / 2;
     return { x: x0 + c.hx * Math.max(0, x1 - x0), y: y0 + c.hy * Math.max(0, y1 - y0) };
   }
 
   function layoutGrid() {
     var n = cards.length;
-    var top = mobile() ? 64 : 72;
-    var bottom = 24;
+    var top = 150;
+    var bottom = tabsBelow() ? 90 : 32;
     var gap = mobile() ? 10 : 16;
     var availH = h - top - bottom;
     // Only column counts that fill every row, so no print sits alone at the end.
@@ -179,10 +179,11 @@
   }
 
   function resize() {
+    if (!stage.clientWidth) return;
     var ow = w, oh = h;
     w = stage.clientWidth || 1;
     h = stage.clientHeight || 1;
-    cw = mobile() ? clamp(w * 0.34, 96, 140) : clamp(Math.min(w * 0.24, h * 0.22), 120, 190);
+    cw = mobile() ? clamp(w * 0.34, 96, 140) : clamp(Math.min(w * 0.24, h * 0.28), 130, 250);
     stage.style.setProperty('--cw', cw + 'px');
     cards.forEach(function (c) {
       c.x *= w / ow;
@@ -395,6 +396,7 @@
   }
 
   function onScroll() {
+    if (!track.isConnected) return;
     var r = track.getBoundingClientRect();
     var spanPx = r.height - stage.offsetHeight;
     var p = spanPx > 0 ? clamp(-r.top / spanPx, 0, 1) : 0;

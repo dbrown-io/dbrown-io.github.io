@@ -1,278 +1,106 @@
 # dbrown-io.github.io
 
-Static personal site for David Brown: local services near Richmond, plus
-experience, projects and a photography gallery. No build step, no
-framework. Plain HTML with one shared `styles.css` and five small scripts:
-`nav.js`, `motion.js`, `contact.js`, and `gallery.js` and `desk.js`
-(photography only), plus a one-line inline `pagereveal` script in each
-page's head (see Motion).
+Personal site for David Brown: local jobs, experience, projects and a photo
+gallery. Static: no build step, no framework. Plain HTML, one `styles.css`, a
+few small scripts, and a `3d/` folder of modules. GitHub Pages serves `main`.
 
 ## Layout
 
-- `index.html` splits two audiences: locals booking a job, and people
-  assessing him professionally. Both routes live under the H1.
-- `styles.css` is the single stylesheet. Bump the `?v=N` query on every
-  page when changing it, or browsers serve the old file. The same applies to
-  `nav.js`, `motion.js`, `contact.js`, `gallery.js` and `desk.js`: a stale
-  cached script is harder to spot than stale CSS, because the page still
-  looks right.
-- `services.html` is the only page with the booking form. Everything else
-  links to `services.html#book`, so there is one form to maintain. A link can
-  pick the job in advance with `?job=<key>`, where the key is an option's
-  `data-job` in the form (the service tickets do this, and Experience uses
-  `?job=work`). Keep a ticket's key and its option's `data-job` in step.
-- The contact block is worded per page: a recruiter reading Experience and
-  a neighbour reading Services are not being asked the same thing.
-- Colour tokens are contrast-checked. `--ink-dim` and `--ink-faint` are
-  text colours meeting WCAG AA against both `--paper` and `--card`;
-  `--dot` is background texture only and must never be used for text.
-- `--line` is a decorative edge at 1.40:1 and must never bound a control.
-  Anything a user has to find, a form field or a button outline, uses
-  `--line-strong` (3.68:1 on `--card`, 3.26:1 on `--paper`).
-- `nav.js` slides the tab indicator. The nav stays one row at every width;
-  below 480px the tabs share it evenly at a 44px minimum height, and the
-  indicator still runs there. The active tab only paints its own background
-  when JS is off.
+- `index.html`, `about.html`, `experience.html`, `services.html`,
+  `photography.html`, `404.html`. The bar at the top is the same in each.
+- Bump the `?v=N` query on every page when a script or the stylesheet changes,
+  or browsers keep the old file.
+- `services.html` has the only booking form. Everything else links to
+  `services.html#book`. `?job=<key>` picks the job, where the key is an
+  option's `data-job`. Keep a ticket's key and its option's in step.
+
+| File | Does |
+|---|---|
+| `site.js` | the bar's tone over light and dark, arrivals on scroll, the bend in the glass, colour coming into photos |
+| `pages.js` | moving between pages without a reload, and the sliding highlight in the bar |
+| `contact.js` | the booking form |
+| `desk.js`, `gallery.js` | Photography only: the pile of prints, the full-size viewer |
+| `3d/home.js` | loads only the 3D a page needs |
+| `3d/hero.js` | the objects on the home page and the cursor that shows they can be pressed |
+| `3d/jobs.js` | the objects themselves, and their true colours (`bloom`) |
+| `3d/tiles.js` | the same objects acting out their job on Services and Experience |
+| `3d/homelab.js` | the homelab plan, three steps, turnable at the end |
+| `3d/still.html` | makes the still pictures of the objects; not linked |
+| `3d/three.js` | three.js, cut down to what is used. MIT, licence beside it |
+
+The page must be complete without any of it: JS off, no WebGL, reduced motion
+and data saver all get plain words, pictures and links.
+
+## The look
+
+Black, white and glass, with one true colour per picture. A photo keeps the
+colour of its subject (the red jumper, Leila's coat, the tail of the plane) and
+everything else in it is grey. The colours are slightly muted. An object in the
+3D scenes is grey until it is pointed at. Not everything needs a splash: David
+asked for calm. The Photography gallery is the exception and is in full colour.
+
+- `images/bw/` is grey, `images/pop/` has the one colour, `images/` holds the
+  colour originals. Keep originals.
+- Photos sit whole in a frame with rounded corners. No fading to black.
+- Never show a photo much larger than it is. It has to look sharp on a wide
+  desktop, a laptop, an 8 inch tablet and an iPhone 11, the smallest size.
+- System font first, Inter (served from `fonts/`) elsewhere.
 
 ## Motion
 
-Cards are paper, so they arrive like paper: the `land` keyframes in
-`styles.css` drop each ticket, route card, Experience record, project card,
-contact block and the Services facts in from slightly above, tilted, and
-settle them flat. Neighbours alternate their angle (`--tilt`) so a row never
-lands in step. Cards already on screen land on load from CSS alone, so they
-show with JS off. `motion.js` holds back the cards that start below the fold
-(`.land-wait`) and lands them as they are scrolled to.
+Three curves on `:root`: `--e-spring`, `--e-bounce`, `--e-out`. Say what a
+movement shows before adding it. Animate transforms, opacity or `clip-path`.
+Cover it in the reduced-motion block. Never take or drop focus.
 
-Each card's tape is pressed on just after the card lands (`tape-press`):
-it arrives lifted and crooked and squashes flat. Landing delays live in
-`--land-delay` (set inline on the tickets, on `.route:nth-child(2)`, and by
-`motion.js` for cards landing on scroll) so the tape can follow its own card.
-Set a card's delay through `--land-delay`, never `animation-delay`.
+The bar's highlight has no bounce on purpose. It is a second, inverted copy of
+the bar seen through a pill whose two edges are separate, critically damped
+springs. It can also be dragged along.
 
-Hover lifts a card 3px with a half-degree lean (`--lean`) and peels its tape.
-That uses the `translate` and `rotate` properties, not `transform`, because
-the landing animation's fill holds `transform` and would cancel it.
+`pages.js` fetches the other pages while one is being read and keeps visited
+ones as they were left. It sends `page:show` (with `fresh`) and `page:ready` on
+`document`; a script that sets up something on a page listens for those.
 
-The taped profile photo in every header can be grabbed and flicked
-(`motion.js`); it springs back onto its tape. The Instagram link under it is
-not part of the grab.
-
-Some motion is tied to scroll position rather than played once, so it runs
-backwards when scrolling up. `motion.js` sets `--p` from 0 to 1 on the
-element and the CSS reads it, treating a missing `--p` as 1, the finished
-state. That is what shows with JS off or reduced motion on:
-
-- Section label rules draw across from the label as they scroll in.
-- Intro paragraphs (`.home-intro`) ink in word by word, from `--ink-faint`
-  to `--ink`. The start colour passes AA, so the line is readable at every
-  point; do not start it any paler.
-- Experience wraps its sections in `.timeline`: a stitched terracotta
-  thread down the left draws itself to a reading line 60% down the screen,
-  and each section label's dot fills as the thread reaches it
-  (`.is-pending` until then).
-- The KidsHustle screenshots on Experience start stacked in the middle,
-  fanned like a hand of cards, and spread into a row (two by two on a
-  phone) big enough to read. `--cx`/`--cy` are each screen's distance from
-  the middle in grid slots.
-
-Reduced motion turns all of it off. Text keeps the quieter `fadeUp`: it is
-not paper.
-
-Some motion answers something the visitor just did:
-
-- The nav pill stretches to a clicked tab: the edge on the side it is heading
-  leads and the other follows, so it moves like a drop. It is one full-width
-  element clipped between `--tab-l` and `--tab-r` (registered with
-  `@property`), so it animates paint rather than `left`/`width`.
-- Buttons press in and pop back when let go.
-- A project on About unfolds (`::details-content` height) and its text
-  settles in behind it. `*` does not reach that pseudo-element, so the
-  reduced-motion block names it.
-- Each new booking form message (sending, sent, failed) arrives rather than
-  swapping in place. Disabling the focused submit button drops focus to the
-  page, so `contact.js` hands it back afterwards.
-
-- Moving between pages is a cross-document view transition. The signature,
-  profile photo and nav are named, so they stay put while the page under
-  them fades out and the new one rises in. Each page's head carries a
-  one-line inline script that adds `.vt-in` on those arrivals, which stops
-  the header playing its entrance again. It has to be inline in the head:
-  `pagereveal` fires before the deferred scripts run. Keep it on any new
-  page, and keep the three names unique.
-- A ticket's "Quote first" badge is stamped on after its tape (`stamp`).
-- The route cards' arrows lean the way they go on hover.
-- Pointing at the header photo lifts its tape, the hint that it comes away.
-- Arriving from a ticket, the preselected job picker ripples twice, so the
-  visitor sees it was filled in for them.
-- The photo viewer's scrim fades up and the photo rises into it; next and
-  previous slide in from the side they come from.
-
-Second pass, from a motion audit:
-
-- `land` has air in it: each card starts a little to one side (`--drift`,
-  set beside `--tilt`, against it) and a little nearer, and slides back
-  under itself as it drops.
-- The signature is written, not faded: a clip runs across it like a pen.
-  Its fill is `backwards` so no clip is left on it afterwards.
-- Each ticket's icon acts out its job once on hover or keyboard focus,
-  matched by the ticket link's `job=` key, so a new ticket needs its own
-  line there or its icon stays still.
-- Turning a print lifts it off the desk (`turn-over`/`turn-back`), only
-  after `desk.js` marks it `.has-turned`, so nothing lifts on load.
-- Hover lifts sit behind `@media (hover: hover)`: a touch screen keeps
-  `:hover` on the last thing tapped, which left cards lifted. Touch gets a
-  press instead (`:active`, which iOS only applies because `motion.js`
-  listens for `touchstart`). Keyboard focus lifts everywhere.
-- Print shows everything finished: no animation, `.land-wait` cards
-  visible, every `--p` forced to 1.
-
-### Curves
-
-Three tokens on `:root`, and nothing else:
-
-| Token | Feel | Use |
-|---|---|---|
-| `--e-spring` | settles with about 4% overshoot | hover lifts, tape peel, the nav pill, chevrons, status messages |
-| `--e-bounce` | about 16% overshoot | pops: a button let go, a timeline dot filling |
-| `--e-out` | no overshoot | fades, colour, folds, `land`, `tape-press`, `fadeUp` |
-
-The springs are damped-spring samples in `linear()`, with `cubic-bezier`
-stand-ins behind `@supports`. A spring needs about twice the time of an
-ease to settle (0.4s for a hover lift, not 0.2s). `land` and `tape-press`
-key their own bounce, so they run on `--e-out`.
-
-The one exception is the print flip in `desk.js`: its faces swap at the
-halfway mark, so the turn must cross zero at exactly half time, and a
-spring would show the wrong face.
-
-### Adding motion
-
-1. Say what it shows: an arrival, an action confirmed, or a change
-   explained. If it shows nothing, leave it out.
-2. Use one of the three curves.
-3. Animate `transform`, `translate`, `rotate`, `scale`, `opacity` or
-   `clip-path`. A height animation is only for a fold, where pushing what
-   is below is the point.
-4. The finished state must not depend on the animation: reduced motion and
-   JS off both show it.
-5. Cover it in the reduced-motion block, including any pseudo-element.
-6. Never take or drop focus.
-7. Keep it paper: no blur, glow, glass or pointer-following light.
-
-## The photo desk
-
-`desk.js` turns the Photography grids into a pile of prints: throw them, tap
-one to turn it over, and scrolling sorts them into a grid, after which a tap
-opens the full-size viewer from `gallery.js`. The prints are the grid's own
-`a.photo` links moved onto the desk, so with JS off the grids stay as they
-are and the viewer works either way.
-
-Each photo link carries `data-group`, `data-name`, `data-kind` and
-`data-note` for the print's name and the back of the card. A link without
-`data-name` stays out of the pile. Keep the back real: it is written from
-what the photo shows, the same as its alt text. A new photo needs those four
-attributes to join the pile.
-
-On a touch screen a vertical swipe always scrolls the page and only a
-sideways swipe throws a print, so the pile never traps a thumb. Reduced
-motion keeps the pile still and the sort jumps instead of animating.
+On a phone four objects are on screen at a time and the other three take turns.
 
 ## The booking form
 
-The formspree endpoint is the form's own `action` in `services.html`, which
-doubles as the fallback when JS is off: without it the submit would do
-nothing. `contact.js` reads that attribute rather than keeping a second copy.
-If the action is ever empty the form says so and points at Instagram instead
-of pretending to send.
+The formspree endpoint is the form's own `action`, which is also the fallback
+with JS off. If it is ever empty the form says so instead of pretending.
 
-Spam is handled by the `_gotcha` honeypot, not reCAPTCHA. reCAPTCHA expects a
-widget on the page and silently fails an AJAX submit, so leave it off in the
-formspree dashboard.
+- Formspree needs a field named exactly `email`. Do not rename it.
+- Spam is caught by the `_gotcha` honeypot. Leave reCAPTCHA off in the
+  formspree dashboard: it fails an AJAX submit silently.
+- No `novalidate`: the browser enforces the required fields.
 
-Formspree requires a field named exactly `email` and rejects the submission
-with "email is missing" without it. Do not rename that field. It is also what
-sets Reply-To, so a reply goes straight back to whoever enquired. The phone
-field is optional and separate.
+## Private
 
-The form does not carry `novalidate`: the browser enforces the required fields
-and the email format, so bad input never becomes a formspree error.
+The repo is public, so this covers every branch, not just the live site.
 
-Do not publish an email address or a phone number anywhere on the site, in
-the JSON-LD included. A plain address in the page source is what harvesters
-collect, and David asked for it out on 2026-09-20. The form and the Instagram
-link are the two contact routes. Formspree holds the address it notifies, so
-enquiries still reach him without it being public.
-
-See `.claude/review-002-2026-09-19.md`.
+- "Near Richmond, UK" is as exact as a location gets. No address, road, radius
+  or map, and never a school's name.
+- No email address or phone number anywhere. The form and Instagram are the two
+  ways to reach him.
+- Strip all EXIF before the first commit. Phone photos carry GPS.
+- The crest on the jumper in his portrait stays cropped out.
 
 ## Content that must stay real
 
-Prices, grades, view counts and testimonials are all either real or absent.
+Prices, grades, view counts and testimonials are real or absent.
 
-Replies are promised within two days, David's figure from 2026-09-24. If
-that stops being true, change the Services and home contact blocks, the
-Experience block and the success message in `contact.js` together.
+- The homelab is a plan. Only the stand is designed. Change the wording on Home,
+  About and Experience when it is built.
+- The 3D printer arrives in late January 2027. Until then the service says so.
+- No published rates: every ticket says "Quote first".
+- Replies are promised within two days. If that stops being true, change
+  Services, Home, Experience and the success message in `contact.js` together.
+- No dog photo shoots for hire. David stopped offering them.
+- Plain words. Short sentences. If it sounds like an advert, cut it.
 
-No published rates, by David's decision on 2026-09-19: price depends on
-timing and other factors, so every ticket says "Quote first" and the Services
-page says why. Do not add a headline rate without David asking.
-
-The Year 10 mock grades are stated plainly, with no parenthetical arguing that
-one of them was nearly higher. The KidsHustle entry links one real video
-rather than claiming a view count. There is no testimonials section because
-there are no real testimonials yet.
-
-## Images
-
-Compress before committing: max 1600px on the long edge, WebP quality 82,
-all EXIF stripped. Phone photos carry GPS, so strip it before the first
-commit, not after: once committed it stays in history.
-
-## Style direction (settled, do not "fix")
-
-The paper ground, dot grid, tape swatches, Caveat signature and the
-Inter / Space Grotesk / IBM Plex Mono set are deliberate. David reviewed
-them on 2026-09-19 and kept them, and asked for the fonts again on
-2026-10-14 after trying alternatives.
-
-The fonts are served from `fonts/` (Latin subset, WOFF2, with each font's
-OFL licence beside it), not from Google: some networks block
-fonts.googleapis.com and the page then falls back to the system font. Caveat
-is for the signature only; the photo prints use the same fonts as the rest
-of the site.
-
-antislop flags several as Purpose-Gate findings (R-06 typography, R-07
-dot background, R-08 arrows, R-12 shadow, R-14 card uniformity, R-19
-fadeUp). Those rules ask for a written reason, not removal: this section
-is that reason. Do not strip the identity to satisfy them. If a change
-here looks warranted, raise it and let David decide.
-
-The Experience page used to be a LinkedIn profile clone (banner, round
-avatar, headline, section rows). That was R-30, cloning a popular product,
-and it was not part of the settled direction. David chose to rebuild it, so
-it now uses the same tape-and-card vocabulary as the service tickets. Do not
-reintroduce it.
-
-<!-- antislop:start -->
 ## Agent notes
 
-This file is the project brief for whichever coding agent is being used. It
-is named AGENTS.md rather than CLAUDE.md because that is the cross-tool
-standard and reads as project documentation rather than one vendor's config.
-Claude Code falls back to AGENTS.md when no CLAUDE.md exists in the working
-directory or any parent, so do not add one back.
+This file is the brief for whichever coding agent is used, so it is named
+AGENTS.md. Do not add a CLAUDE.md. Keep the assistant out of what a visitor
+sees: no tool name in commit messages, trailers, code comments or page copy.
 
-Keep the assistant out of what a visitor sees: no tool name in commit
-messages, trailers, code comments or page copy. David asked for this on
-2026-09-23.
-
-## antislop
-For UI, copy, people, mobile layout, or code comments work, read `.claude/skills/antislop/SKILL.md` (core) and then the skill for the task:
-- UI / visual: `.claude/skills/antislop-ui/SKILL.md`
-- Copy & text: `.claude/skills/antislop-copywriting/SKILL.md`
-- People: `.claude/skills/antislop-human/SKILL.md`
-- Mobile / responsive: `.claude/skills/antislop-layoutmobile/SKILL.md`
-- Code comments: `.claude/skills/antislop-code/SKILL.md`
-Before starting, ask the user when antislop applies: during the work, or after it is done.
-<!-- antislop:end -->
+For UI, copy or comment work there are antislop skills in `.claude/skills/`.
+Ask David whether they apply during the work or after it.

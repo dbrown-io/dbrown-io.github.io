@@ -3,27 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>David Brown · near Richmond, UK</title>
-<meta name="description" content="Dog walking, pressure washing, garden work, tutoring, 3D prints and PC repair, within about five miles of Richmond, UK. Plus the homelab, the photography, and the work behind them.">
+<title>David Brown · odd jobs, tech and photography</title>
+<link rel="modulepreload" href="3d/three.js">
+<link rel="modulepreload" href="3d/studio.js">
+<link rel="modulepreload" href="3d/jobs.js">
+<link rel="modulepreload" href="3d/hero.js">
+<meta name="description" content="Dog walking, pressure washing, garden work, tutoring and PC repair near Richmond, UK. Plus photography and the things I am building.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="David Brown · near Richmond, UK">
-<meta property="og:description" content="Dog walking, pressure washing, garden work, tutoring, 3D prints and PC repair, within about five miles of Richmond, UK. Plus the homelab, the photography, and the work behind them.">
+<meta property="og:title" content="David Brown · odd jobs, tech and photography">
+<meta property="og:description" content="Dog walking, pressure washing, garden work, tutoring and PC repair near Richmond, UK. Plus photography and the things I am building.">
 <meta property="og:image" content="https://dbrown-io.github.io/social-preview.png">
 <meta property="og:url" content="https://dbrown-io.github.io/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="David Brown · near Richmond, UK">
-<meta name="twitter:description" content="Dog walking, pressure washing, garden work, tutoring, 3D prints and PC repair, within about five miles of Richmond, UK. Plus the homelab, the photography, and the work behind them.">
+<meta name="twitter:title" content="David Brown · odd jobs, tech and photography">
+<meta name="twitter:description" content="Dog walking, pressure washing, garden work, tutoring and PC repair near Richmond, UK. Plus photography and the things I am building.">
 <meta name="twitter:image" content="https://dbrown-io.github.io/social-preview.png">
-<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="https://dbrown-io.github.io/">
-<link rel="stylesheet" href="styles.css?v=31">
-<script>addEventListener('pagereveal',function(e){if(e.viewTransition)document.documentElement.classList.add('vt-in')});</script>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="styles.css?v=40">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -31,21 +32,15 @@
   "name": "David Brown",
   "url": "https://dbrown-io.github.io/",
   "image": "https://dbrown-io.github.io/profile.webp",
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "Richmond",
-    "addressRegion": "London",
-    "addressCountry": "GB"
-  },
   "sameAs": [
     "https://instagram.com/dbrown.io",
     "https://github.com/dbrown-io"
   ],
   "knowsAbout": [
-    "Proxmox",
-    "Home networking",
-    "n8n automation",
-    "3D printing",
+    "Dog care",
+    "PC repair",
+    "3D design",
+    "Stage lighting",
     "Photography"
   ]
 }
@@ -53,129 +48,118 @@
 </head>
 <body>
 
-<div class="wrap">
+<header class="bar">
+  <div class="dock glass">
+    <a class="me home glass active" href="index.html" aria-current="page"><img src="images/pop/face.webp" width="36" height="36" alt=""><span>Home</span></a>
+    <nav class="tabs glass" aria-label="Pages">
+      <a href="about.html">About</a>
+      <a href="experience.html">Experience</a>
+      <a href="services.html">Services</a>
+      <a href="photography.html">Photography</a>
+    </nav>
+    <a class="ig glass" href="https://instagram.com/dbrown.io" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><path d="M17.5 6.5h.01"></path></svg><span>Instagram</span></a>
+  </div>
+</header>
 
-  <header>
-    <div class="header-text">
-      <a class="signature" href="index.html">hi, I'm David</a>
-      <h1>Odd jobs, near Richmond</h1>
-      <p class="tagline">Booking a job, or looking at what I&rsquo;ve built? Both start below.</p>
-    </div>
-    <div class="profile-wrap">
-      <div class="profile-card">
-        <div class="profile-tape"></div>
-        <img class="profile-photo" src="profile.webp" alt="David Brown">
-        <a class="profile-ig" href="https://instagram.com/dbrown.io" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-          @dbrown.io
-        </a>
+<main>
+  <section class="toys dark" data-dark>
+    <noscript><style>.toys .job-links{opacity:1!important;pointer-events:auto!important}.toys{background:#000 url(images/bw/toys-wide.webp) center/cover}@media(max-width:820px){.toys{background-image:url(images/bw/toys-tall.webp)}}</style></noscript>
+    <div class="toys-text">
+      <h1>Odd jobs, done&nbsp;locally</h1>
+      <p>I walk dogs, wash cars, fix PCs and tidy gardens.</p>
+      <div class="actions">
+        <a class="btn" href="services.html#book">Tell me about the job</a>
+        <a class="btn btn--glass" href="#homelab">See what I&rsquo;m building</a>
       </div>
     </div>
-  </header>
+    <span class="job-label glass" aria-hidden="true"></span>
+    <nav class="job-links" aria-label="Jobs">
+      <a data-job="dog" href="services.html?job=dog#book">Dog Sitting &amp; Walking</a>
+      <a data-job="wash" href="services.html?job=wash#book">Pressure &amp; Car Washing</a>
+      <a data-job="garden" href="services.html?job=garden#book">Garden &amp; Outdoor Jobs</a>
+      <a data-job="tutoring" href="services.html?job=tutoring#book">Tutoring</a>
+      <a data-job="printing" href="services.html?job=printing#book">3D Printing (from late January)</a>
+      <a data-job="pc" href="services.html?job=pc#book">PC Repair &amp; Upgrades</a>
+      <a data-job="photography" href="photography.html">My photos</a>
+    </nav>
+  </section>
 
-  <nav class="tabs">
-    <a href="about.html">About</a>
-    <a href="experience.html">Experience</a>
-    <a href="services.html">Services</a>
-    <a href="photography.html">Photography</a>
-  </nav>
+  <section class="hero dark dogs" data-dark>
+    <img src="images/pop/david-2655.webp" srcset="images/pop/david-2655.webp 2655w, images/pop/david-1960.webp 1960w, images/pop/david-1200.webp 1200w" sizes="(max-width: 820px) 190vw, 980px" width="2655" height="1560" alt="David Brown" loading="lazy" decoding="async">
+    <div class="hero-text">
+      <h2>Need a hand?</h2>
+      <p>I&rsquo;m fifteen, near Richmond, UK, and I do the jobs you keep putting off. Dogs, driveways, gardens, slow laptops. You get a price before I start.</p>
+      <div class="actions">
+        <a class="btn" href="services.html">See what I do</a>
+      </div>
+    </div>
+  </section>
 
-  <div class="routes">
-    <a class="route" href="services.html">
-      <div class="route-kicker">Local to Richmond?</div>
-      <div class="route-title">Book me for a job</div>
-      <p class="route-desc">Dog walking, pressure washing, garden work, PC repairs, tutoring, 3D prints and dog photo shoots. I quote before I start, and I travel about five miles.</p>
-      <span class="route-go">See what I do <span class="go-arrow" aria-hidden="true">&rarr;</span></span>
+  <section class="lab" id="homelab" aria-label="How the homelab goes together">
+    <div class="stage">
+      <canvas aria-hidden="true"></canvas>
+      <img class="rig" src="images/bw/rig.webp" width="1000" height="933" loading="lazy" decoding="async" alt="">
+      <div class="steps">
+      <div class="step"><h2>My next build</h2><p>An old 2016 MacBook Pro, shut, stood on its edge and used as a home server. I haven&rsquo;t built it yet. This is the plan.</p></div>
+      <div class="step"><h2>The stand is designed</h2><p>I drew both brackets in SolidWorks. The big one holds a 12cm fan that blows along both sides of the laptop. These are my actual CAD files.</p></div>
+      <div class="step"><h2>Then it gets plugged in</h2><p>A network switch, a 200W charger and a lot of cable. <span class="turn">Drag it to look round.</span></p><div class="actions"><a class="btn" href="https://github.com/dbrown-io/homelab" target="_blank" rel="noopener">CAD files on GitHub</a></div></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="intro wrap">When I&rsquo;m not on a job I&rsquo;m usually coxing, backstage at a school show, or out with a camera. There&rsquo;s more on the <a class="link" href="about.html">About</a> page.</p>
+
+  <section class="wrap">
+    <div class="head"><h2>On Instagram</h2><a class="more" href="https://www.instagram.com/dbrown.io/" target="_blank" rel="noopener">@dbrown.io <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    <ul class="posts">
+      <li><a class="tile post rise" href="https://www.instagram.com/dbrown.io/" target="_blank" rel="noopener">
+        <span class="by"><img src="images/pop/face.webp" width="36" height="36" loading="lazy" alt="">dbrown.io</span>
+        <img class="shot" src="images/bw/post-shopping.webp" width="960" height="720" loading="lazy" decoding="async" alt="">
+        <p>The homelab shopping list</p>
+        <span class="quote">Everything I need to build it <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a></li>
+      <li><a class="tile post rise" href="https://www.instagram.com/dbrown.io/" target="_blank" rel="noopener">
+        <span class="by"><img src="images/pop/face.webp" width="36" height="36" loading="lazy" alt="">dbrown.io</span>
+        <img class="shot" src="images/bw/post-monitor.webp" width="960" height="720" loading="lazy" decoding="async" alt="">
+        <p>The &pound;5 gaming monitor</p>
+        <span class="quote">About 794K views <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a></li>
+      <li><a class="tile post rise" href="https://www.instagram.com/dbrown.io/" target="_blank" rel="noopener">
+        <span class="by"><img src="images/pop/face.webp" width="36" height="36" loading="lazy" alt="">dbrown.io</span>
+        <img class="shot" src="images/bw/post-printer.webp" width="960" height="720" loading="lazy" decoding="async" alt="">
+        <p>Financially irresponsible decisions were made</p>
+        <span class="quote">On buying a 3D printer <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a></li>
+    </ul>
+  </section>
+
+  <section class="wrap">
+    <a class="tile hire dark rise" href="experience.html">
+      <span class="fan" aria-hidden="true"><img src="images/kh-colour-1.webp" width="460" height="996" loading="lazy" decoding="async" alt=""><img src="images/kh-colour-3.webp" width="460" height="996" loading="lazy" decoding="async" alt=""><img src="images/kh-colour-2.webp" width="460" height="996" loading="lazy" decoding="async" alt=""><img src="images/kh-colour-4.webp" width="460" height="996" loading="lazy" decoding="async" alt=""></span>
+      <span class="kicker">Hiring or collaborating?</span>
+      <h2>Here&rsquo;s what I&rsquo;ve done</h2>
+      <p>Growth and marketing at KidsHustle, laptop brackets I designed in SolidWorks, and how my exams went.</p>
+      <span class="btn">See experience</span>
     </a>
-    <a class="route" href="experience.html">
-      <div class="route-kicker">Hiring or collaborating?</div>
-      <div class="route-title">See what I&rsquo;ve built</div>
-      <p class="route-desc">Growth and marketing at KidsHustle, a Proxmox homelab documented on GitHub, and the automations holding it together.</p>
-      <span class="route-go">See experience <span class="go-arrow" aria-hidden="true">&rarr;</span></span>
-    </a>
-  </div>
+  </section>
 
-  <p class="home-intro">When I&rsquo;m not on a job I&rsquo;m usually coxing, elbow-deep in the homelab, or out with a camera. More on all of that on the <a class="strip-inline-link" href="about.html">About</a> page.</p>
-
-  <div class="section-label">SOME OF WHAT I DO</div>
-
-  <div class="home-services">
-
-    <div class="ticket" style="--accent: var(--t-terra); --land-delay:.04s">
-      <div class="tape" style="background: var(--t-terra);"></div>
-      <div class="ticket-top">
-        <div class="ticket-head">
-          <div class="icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="4" r="2" fill="currentColor" stroke="none"></circle><circle cx="18" cy="8" r="2" fill="currentColor" stroke="none"></circle><circle cx="20" cy="16" r="2" fill="currentColor" stroke="none"></circle><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z" fill="currentColor" stroke="none"></path></svg>
-          </div>
-          <a class="ticket-title ticket-link" href="services.html?job=dog#book">Dog Sitting &amp; Walking</a>
-        </div>
-      </div>
-      <div class="ticket-desc">Daytime walks, or dog caring while you're away. Comfortable with most breeds.</div>
-      <div class="ticket-bottom">
-        <span class="stub-line"></span>
-        <span class="price">Quote first</span>
+  <section class="contact dark" data-dark>
+    <img class="day" src="images/pop/leila-day-1067.webp" srcset="images/pop/leila-day-1067.webp 1067w, images/pop/leila-day-600.webp 600w" sizes="(max-width: 820px) 100vw, 560px" width="1067" height="1600" style="object-position:50% 30%" alt="" loading="lazy" decoding="async">
+    <div class="hero-text rise">
+      <h2>Want to book something?</h2>
+      <p>Tell me what you need and roughly when. I&rsquo;ll reply within two days with a price and a time. You pay when it&rsquo;s done.</p>
+      <div class="actions">
+        <a class="btn" href="services.html#book">Tell me about the job</a>
+        <a class="btn btn--glass" href="https://instagram.com/dbrown.io" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><path d="M17.5 6.5h.01"></path></svg>Message me on Instagram</a>
       </div>
     </div>
+  </section>
+</main>
 
-    <div class="ticket" style="--accent: var(--t-pc); --land-delay:.08s">
-      <div class="tape" style="background: var(--t-pc);"></div>
-      <div class="ticket-top">
-        <div class="ticket-head">
-          <div class="icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
-          </div>
-          <a class="ticket-title ticket-link" href="services.html?job=pc#book">PC Repair &amp; Upgrades</a>
-        </div>
-      </div>
-      <div class="ticket-desc">Slow laptops, RAM upgrades, reinstalls, general troubleshooting.</div>
-      <div class="ticket-bottom">
-        <span class="stub-line"></span>
-        <span class="price">Quote first</span>
-      </div>
-    </div>
+<footer class="dark" data-dark>David Brown</footer>
 
-    <div class="ticket" style="--accent: var(--t-tutor); --land-delay:.12s">
-      <div class="tape" style="background: var(--t-tutor);"></div>
-      <div class="ticket-top">
-        <div class="ticket-head">
-          <div class="icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"></path></svg>
-          </div>
-          <a class="ticket-title ticket-link" href="services.html?job=tutoring#book">Tutoring</a>
-        </div>
-      </div>
-      <div class="ticket-desc">Maths &amp; science homework help, primary to early secondary.</div>
-      <div class="ticket-bottom">
-        <span class="stub-line"></span>
-        <span class="price">Quote first</span>
-      </div>
-    </div>
-
-  </div>
-
-  <a class="strip-inline-link see-all" href="services.html">All seven, and how booking works &rarr;</a>
-
-  <div class="contact">
-    <div class="contact-title">Want to book something?</div>
-    <p class="contact-desc">Tell me what you need and roughly when. I&rsquo;ll come back within two days with a price and a time, and you pay once it&rsquo;s done.</p>
-    <div class="contact-actions">
-      <a class="contact-btn" href="services.html#book">Tell me about the job</a>
-      <a class="contact-btn contact-btn--ghost" href="https://instagram.com/dbrown.io" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-        Message me on Instagram
-      </a>
-    </div>
-  </div>
-
-  <footer>
-    <span class="loc">NEAR RICHMOND, UK</span>
-  </footer>
-
-</div>
-
-<script src="nav.js?v=4" defer></script>
-<script src="motion.js?v=4" defer></script>
-<script src="contact.js?v=9" defer></script>
+<script src="site.js?v=40" defer></script>
+<script src="pages.js?v=40" defer></script>
+<script type="module" src="3d/home.js?v=40"></script>
 </body>
 </html>
