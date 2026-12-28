@@ -777,7 +777,8 @@ body.lightbox-open { overflow: hidden; }
   .photo > .tile:has(.day) .quote { margin-top: 0; }
   .photo > .tile .quote { margin-top: auto; }
   .toys-text { padding: 0 20px 40px; }
-  .toys { min-height: max(100svh, 760px);
+  .toys-text { padding-block: 164px 192px; }
+  .toys { min-height: 100svh;
     --still: url(images/bw/toy-dog.webp) 6% 76px / 40% auto no-repeat, url(images/bw/toy-garden.webp) 94% 76px / 40% auto no-repeat, url(images/bw/toy-printing.webp) 6% calc(100% - 100px) / 40% auto no-repeat, url(images/bw/toy-wash.webp) 94% calc(100% - 100px) / 40% auto no-repeat, #000;
     --still-room: calc(29vw + 88px) calc(29vw + 116px); }
   .toys.is-still { background: var(--still); }
@@ -914,3 +915,16 @@ body.lightbox-open { overflow: hidden; }
 @media (max-width: 560px) { .duo { grid-template-columns: minmax(0, 1fr); } }
 .clip figure { flex: 0 1 46%; margin: 0; } .clip > div { flex: 1 1 auto; } .clip img { display: block; width: 100%; height: auto; border-radius: 22px; }
 @media (max-width: 820px) { .toys.is-still .toys-text { padding-block: var(--still-room); } .clip figure { order: -1; } }
+/* An iPhone draws nothing pinned behind its clock or address bar, only the
+   page itself. There site.js swaps these strips for two that are part of the
+   page and follow it, and that carry on well past both ends of the screen. */
+@media (max-width: 820px) { body::before, body::after { -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); } }
+.hazy body { position: relative; } .hazy body::before, .hazy body::after { display: none; }
+.haze { position: absolute; inset: 0; z-index: 19; overflow: hidden; overflow: clip; pointer-events: none; }
+.haze i { position: absolute; inset: 0 0 auto; height: 180px; will-change: transform; -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); -webkit-mask-image: linear-gradient(#000 calc(100% - 52px), transparent); mask-image: linear-gradient(#000 calc(100% - 52px), transparent); }
+.haze i + i { -webkit-mask-image: linear-gradient(transparent, #000 52px); mask-image: linear-gradient(transparent, #000 52px); }
+@media (min-width: 821px) { .haze i + i { display: none; } }
+.said .joke { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: flex-start; gap: 28px; }
+.said .joke > img { position: static; flex: none; width: 132px; height: 132px; border-radius: 50%; }
+.joke p { margin-bottom: 8px; font-size: 16px; color: var(--dim); } .joke figcaption { margin-top: 14px; }
+@media (max-width: 560px) { .said .joke { flex-direction: column; align-items: flex-start; gap: 18px; } .said .joke > img { width: 96px; height: 96px; } }

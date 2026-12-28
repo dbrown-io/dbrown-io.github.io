@@ -5,6 +5,25 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var bar = all('.bar .dock, .bar .dock > *');
 
+  /* --------------------------------- the blur behind the bars, on an iPhone */
+  // Safari there cuts anything pinned off at the clock, however far up it is
+  // put. Only the page shows behind it, so these two are part of the page.
+  if (window.CSS && CSS.supports('-webkit-touch-callout', 'none')) {
+    var haze = document.createElement('div'), up = document.createElement('i'), down = document.createElement('i'), until = 0, on = false;
+    haze.className = 'haze'; haze.setAttribute('aria-hidden', 'true'); haze.append(up, down);
+    document.body.append(haze); document.documentElement.classList.add('hazy');
+    var REACH = 180, INSIDE = 92;
+    var place = function () {
+      up.style.transform = 'translateY(' + (scrollY + INSIDE - REACH) + 'px)';
+      down.style.transform = 'translateY(' + (scrollY + innerHeight - INSIDE) + 'px)';
+    };
+    var step = function (now) { place(); on = now < until; if (on) requestAnimationFrame(step); };
+    var follow = function () { until = performance.now() + 250; place(); if (!on) { on = true; requestAnimationFrame(step); } };
+    ['scroll', 'resize'].forEach(function (e) { addEventListener(e, follow, { passive: true }); });
+    document.addEventListener('page:ready', follow); document.addEventListener('page:show', follow);
+    follow();
+  }
+
   /* ------------------------------------------------ arrivals on scroll */
   if (!reduced) {
     var io = new IntersectionObserver(function (es) {

@@ -1,23 +1,75 @@
-Copyright David Brown 2026-27. All rights reserved.
+Copyright David Brown 2026-27. ALL RIGHTS RESERVED.
 
-This covers everything in this repository and on the website made from it: the
-code, the design, the words, the photos, the pictures and the 3D models.
+THIS IS NOT OPEN SOURCE. Being able to see it does not mean you can use it.
 
-You can look at it. Without written permission from David Brown first, you may
-not:
+This covers everything in this repository and on the website made from it, in
+every version, past and present: the code, the design, the layout, the
+animations, the words, the photos, the pictures and the 3D models ("the Work").
 
-- copy, reuse, change, publish, share or sell any of it, in whole or in part;
-- use it as a template or a starting point for another site;
-- use it to train, fine-tune, test or build any AI or machine learning model, or
-  collect it into a dataset for that. This applies to every person and company,
-  and it includes Anthropic and its Claude models.
+1. NO PERMISSION IS GIVEN
 
-Nothing here takes away rights the law gives you anyway, or what you agreed with
-GitHub by using GitHub.
+You may look at the Work in a web browser or on GitHub. That is all. No other
+licence is given, whether written, implied or assumed from silence.
 
-To ask for permission, use the form on the website.
+2. WHAT YOU MUST NOT DO
 
-Not mine, so not covered by the above:
+Without written permission from David Brown first, you must not:
+
+- copy, download, save, mirror, re-host or publish any of the Work;
+- use any part of it in another website, app, product, portfolio, coursework or
+  template, whether or not you are paid for it;
+- change it, translate it, rebuild it or make anything based on it, including
+  by renaming, rewriting or restyling the code, or by having a tool do that;
+- sell it, license it, or claim any of it as your own;
+- use the photos, or the name, face or likeness of David Brown, for anything;
+- remove or change this notice or any copyright line;
+- help or pay anyone else to do any of these things.
+
+Giving credit is not permission. Changing a few things is not permission.
+
+3. NO AI USE
+
+You must not use any of the Work, or let it be used, to train, fine-tune, test,
+evaluate, prompt or build any AI or machine learning system, or scrape it,
+collect it or put it into a dataset or index for that purpose.
+
+This applies to every person and company, including Anthropic and its Claude
+models, OpenAI, Google, Meta, Microsoft, Apple, Amazon, xAI, Mistral, ByteDance
+and Common Crawl, and anyone working for them or supplying them with data.
+
+All rights over text and data mining are expressly reserved, including under
+Article 4(3) of Directive (EU) 2019/790. robots.txt says the same to machines.
+
+David Brown using a tool on his own Work does not give that tool's maker, or
+anyone else, any right to it.
+
+4. IF YOU BREAK THIS
+
+You must stop at once, delete every copy, and take down anything you published.
+David Brown may, without warning you first:
+
+- send takedown notices to your host, GitHub, search engines and app stores;
+- claim damages, or the profits you made from it, plus interest and legal costs;
+- ask a court to order you to stop.
+
+Not acting straight away does not give up any of these rights.
+
+5. PERMISSION
+
+Permission only counts if David Brown gives it in writing, for one named use. It
+can't be passed on, and it ends if you break its terms. Ask with the form on the
+website. No reply means no.
+
+6. LIMITS
+
+Nothing here takes away rights that the law gives you and that can't be removed
+by a notice like this, or rights you have under GitHub's terms of service. If one
+part of this notice can't be enforced, the rest still applies. The law of England
+and Wales applies.
+
+7. NOT COVERED
+
+These belong to other people and keep their own terms:
 
 - 3d/three.js is three.js, under the MIT licence in 3d/three-LICENSE.txt.
 - The Inter font in fonts/ is under the SIL Open Font License 1.1.

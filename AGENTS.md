@@ -61,6 +61,10 @@ springs. It can also be dragged along.
 ones as they were left. It sends `page:show` (with `fresh`) and `page:ready` on
 `document`; a script that sets up something on a page listens for those.
 
+Safari on an iPhone draws nothing pinned behind the clock or the address bar,
+only the page. So the blur behind the bars is two strips in the page there
+(`.haze`, placed by `site.js`), and `body::before` and `::after` elsewhere.
+
 On a phone four objects are on screen at a time and the other three take turns.
 
 ## The booking form
@@ -102,6 +106,7 @@ Prices, grades, view counts and testimonials are real or absent.
   Services, Home, Experience and the success message in `contact.js` together.
 - Work experience is from July 2027, any kind. It is said in the card at the
   bottom of Experience and nowhere on Home: David asked for that. Never give the exact term dates: they point to a school.
+- Bonnie's review is a joke by the owner, and the card has to say so.
 - Owners' quotes are word for word and used with their permission. The dog's
   name only, never the owner's.
 - No dog photo shoots for hire. David stopped offering them.
