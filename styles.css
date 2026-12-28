@@ -912,6 +912,5 @@ body.lightbox-open { overflow: hidden; }
   .build .turntable { height: 320px; }
 }
 @media (max-width: 560px) { .duo { grid-template-columns: minmax(0, 1fr); } }
-.toys-text .seek { margin-top: 12px; } .toys-text .seek .link { font-size: inherit; }
 .clip figure { flex: 0 1 46%; margin: 0; } .clip > div { flex: 1 1 auto; } .clip img { display: block; width: 100%; height: auto; border-radius: 22px; }
 @media (max-width: 820px) { .toys.is-still .toys-text { padding-block: var(--still-room); } .clip figure { order: -1; } }

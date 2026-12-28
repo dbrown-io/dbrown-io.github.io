@@ -100,8 +100,8 @@ Prices, grades, view counts and testimonials are real or absent.
 - No published rates: every ticket says "Quote first".
 - Replies are promised within two days. If that stops being true, change
   Services, Home, Experience and the success message in `contact.js` together.
-- Work experience is from July 2027, any kind. It is said on Home (twice) and
-  Experience. Never give the exact term dates: they point to a school.
+- Work experience is from July 2027, any kind. It is said in the card at the
+  bottom of Experience and nowhere on Home: David asked for that. Never give the exact term dates: they point to a school.
 - Owners' quotes are word for word and used with their permission. The dog's
   name only, never the owner's.
 - No dog photo shoots for hire. David stopped offering them.
