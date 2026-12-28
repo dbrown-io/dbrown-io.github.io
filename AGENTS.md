@@ -16,7 +16,8 @@ few small scripts, and a `3d/` folder of modules. GitHub Pages serves `main`.
 
 | File | Does |
 |---|---|
-| `site.js` | the bar's tone over light and dark, arrivals on scroll, the bend in the glass, colour coming into photos |
+| `bar.js` | the glass bar: a dark skin and a light one, each softly masked to what is behind it |
+| `site.js` | arrivals on scroll, the bend in the glass, colour coming into photos |
 | `pages.js` | moving between pages without a reload, and the sliding highlight in the bar |
 | `contact.js` | the booking form |
 | `desk.js`, `gallery.js` | Photography only: the pile of prints, the full-size viewer |
@@ -24,7 +25,7 @@ few small scripts, and a `3d/` folder of modules. GitHub Pages serves `main`.
 | `3d/hero.js` | the objects on the home page and the cursor that shows they can be pressed |
 | `3d/jobs.js` | the objects themselves, and their true colours (`bloom`) |
 | `3d/tiles.js` | the same objects acting out their job on Services and Experience |
-| `3d/homelab.js` | the homelab plan, three steps, turnable at the end |
+| `3d/homelab.js` | the homelab stand on Home and Experience, turnable |
 | `3d/still.html` | makes the still pictures of the objects; not linked |
 | `3d/three.js` | three.js, cut down to what is used. MIT, licence beside it |
 
@@ -83,6 +84,12 @@ The repo is public, so this covers every branch, not just the live site.
 - Strip all EXIF before the first commit. Phone photos carry GPS.
 - The crest on the jumper in his portrait stays cropped out.
 
+## Licence
+
+All rights reserved, see `LICENSE`. three.js, Inter and the coxing photo keep
+their own. `robots.txt` turns away AI crawlers. The footer has the copyright
+line on every page; move the years on together.
+
 ## Content that must stay real
 
 Prices, grades, view counts and testimonials are real or absent.
@@ -93,6 +100,10 @@ Prices, grades, view counts and testimonials are real or absent.
 - No published rates: every ticket says "Quote first".
 - Replies are promised within two days. If that stops being true, change
   Services, Home, Experience and the success message in `contact.js` together.
+- Work experience is from July 2027, any kind. It is said on Home (twice) and
+  Experience. Never give the exact term dates: they point to a school.
+- Owners' quotes are word for word and used with their permission. The dog's
+  name only, never the owner's.
 - No dog photo shoots for hire. David stopped offering them.
 - Plain words. Short sentences. If it sounds like an advert, cut it.
 

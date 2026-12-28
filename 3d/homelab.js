@@ -4,7 +4,7 @@
 import { T, studio, mats, mesh, slab, cyl, tube, damp } from './studio.js';
 
 const S = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-const L = 3.04, D = 2.12, THICK = 0.149, FOOT = 0.05;
+const L = 3.04, D = 2.12, THICK = 0.149, FOOT = 0.05, PORT = 0.002;
 
 // Light rolling across the lid, painted, because a flat sheet reflects one tone.
 function sheen() {
@@ -13,6 +13,31 @@ function sheen() {
   [[0, '#8e8e8e'], [0.35, '#c9c9c9'], [0.52, '#fff'], [0.66, '#d6d6d6'], [1, '#9c9c9c']].forEach(([o, k]) => g.addColorStop(o, k));
   x.fillStyle = g; x.fillRect(0, 0, 256, 256);
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.repeat.set(1 / 3.2, 1 / 2.3); t.offset.set(0.5, 0.5); return t;
+}
+
+// A rounded rectangle carried through a list of [height, inset] steps, capped at
+// both ends. It is how both halves of the laptop get their soft edges.
+function shell(steps) {
+  const pos = [], uv = [], idx = [], C = 14, n = 4 * (C + 1);
+  const ring = ([x, i]) => {
+    const h = L / 2 - i, d = D / 2 - i, R = Math.max(0.02, 0.1 - i * 0.5);
+    [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]].forEach(([u, v, q]) => { for (let k = 0; k <= C; k++) { const t = (q + k / C) * Math.PI / 2, z = u * (h - R) + Math.cos(t) * R, y = v * (d - R) + Math.sin(t) * R; pos.push(x, y, z); uv.push(z, y); } });
+  };
+  steps.forEach(ring);
+  for (let s = 0; s < steps.length - 1; s++) for (let k = 0; k < n; k++) { const a = s * n + k, b = s * n + (k + 1) % n; idx.push(a, b, a + n, b, b + n, a + n); }
+  [steps[0], steps[steps.length - 1]].forEach((e, j) => { const o = pos.length / 3; ring(e); for (let k = 1; k < n - 1; k++) idx.push(o, ...(j ? [o + k, o + k + 1] : [o + k + 1, o + k])); });
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(uv), 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+
+// The outline on the lid, in a 24 by 24 box, centred, the right way up.
+function apple() {
+  const cut = (x, y, d) => {
+    const s = new T.Shape(), n = d.match(/-?\d*\.?\d+/g).map(Number); s.moveTo(x - 12, 12 - y);
+    for (let i = 0; i < n.length; i += 6) { const q = [0, 2, 4].flatMap((k) => [x + n[i + k] - 12, 12 - y - n[i + k + 1]]); s.bezierCurveTo(...q); x += n[i + 4]; y += n[i + 5]; }
+    return s;
+  };
+  return [cut(12.152, 6.896, '-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09'),
+    cut(15.53, 3.83, '.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701')];
 }
 
 async function brackets() {
@@ -41,15 +66,33 @@ export async function homelab(section, built) {
   Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 14 }); scene.add(sun);
   const floor = mesh(new T.PlaneGeometry(30, 30), new T.ShadowMaterial({ opacity: 0.2 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; world.add(floor);
 
-  /* the laptop, shut, on its edge */
-  const mac = new T.Group(), alu = new T.MeshPhysicalMaterial({ color: 0xb4b4b4, metalness: 1, roughness: 0.34, map: sheen() });
-  [[0.052, THICK / 2 - 0.026], [0.09, -THICK / 2 + 0.045]].forEach(([d, x]) => { const s = mesh(slab(L, D, d, 0.11, 0.018), alu, x, 0, 0); s.rotation.y = Math.PI / 2; mac.add(s); });
-  mac.add(mesh(new T.BoxGeometry(0.03, 0.04, L * 0.76), m.matt, 0.022, D / 2 - 0.01, 0));
-  // Underneath: four feet and the screws round the edge.
-  for (const y of [-0.82, 0.82]) for (const z of [-1.24, 1.24]) { const f = mesh(cyl(0.075, 0.085, 0.024), m.grey, -THICK / 2 - 0.008, y, z); f.rotation.z = Math.PI / 2; mac.add(f); }
-  for (const y of [-0.98, 0.98]) for (const z of [-1.42, -0.5, 0.5, 1.42]) { const f = mesh(cyl(0.018, 0.018, 0.006, 16), m.metal, -THICK / 2, y, z); f.rotation.z = Math.PI / 2; mac.add(f); }
-  // Two USB-C ports at each end, up by the hinge, clear of the brackets.
-  for (const y of [0.6, 0.8]) for (const s of [1, -1]) { const p = mesh(slab(0.036, 0.09, 0.02, 0.016, 0.004), m.matt, -0.03, y, s * L / 2); mac.add(p); }
+  /* the laptop, shut, on its edge: x is up through the lid, y runs from the
+     front edge to the hinge, z along the length */
+  const mac = new T.Group(), alu = new T.MeshPhysicalMaterial({ color: 0x9b9b9d, metalness: 1, roughness: 0.36, map: sheen() }), top = THICK / 2;
+  mac.add(mesh(shell([[top, 0.012], [top - 0.003, 0.004], [top - 0.009, 0], [top - 0.041, 0], [top - 0.044, 0.003]]), alu));
+  // The base has straight sides for the ports, then curves in underneath.
+  const under = [...Array(9)].map((_, i) => { const q = i / 8 * Math.PI / 2; return [-top + 0.042 * (1 - Math.sin(q)), 0.17 * (1 - Math.cos(q))]; });
+  mac.add(mesh(shell([[top - 0.051, 0.003], [top - 0.054, 0], ...under]), alu));
+  mac.add(mesh(new T.BoxGeometry(0.03, D - 0.08, L - 0.08), m.matt, top - 0.047, 0, 0));
+  mac.add(mesh(slab(L * 0.79, 0.034, 0.05, 0.015, 0.004), m.matt, top - 0.05, D / 2 - 0.02, 0));
+  mac.children[3].rotation.set(0, Math.PI / 2, 0); mac.children[3].geometry.rotateX(Math.PI / 2);
+  // The scoop for a thumb, in the middle of the front edge.
+  mac.add(mesh(new T.BoxGeometry(0.018, 0.012, 0.46), m.matt, top - 0.056, -D / 2 + 0.004, 0));
+  // The logo is a black mirror. Its leaf points at the front edge, so with the
+  // hinge up it hangs upside down, as it does on the real one.
+  const logo = new T.ExtrudeGeometry(apple(), { depth: 0.0015, bevelEnabled: false, curveSegments: 24 });
+  logo.scale(0.0178, 0.0178, 1); logo.applyMatrix4(new T.Matrix4().makeBasis(new T.Vector3(0, 0, 1), new T.Vector3(0, -1, 0), new T.Vector3(1, 0, 0)));
+  mac.add(mesh(logo, new T.MeshPhysicalMaterial({ color: 0x17171a, metalness: 1, roughness: 0.1 }), top, 0, 0));
+  // Underneath: four round feet and the screws.
+  for (const y of [-0.76, 0.76]) for (const z of [-1.2, 1.2]) { const f = mesh(cyl(0.075, 0.085, 0.024), m.matt, -top - 0.008, y, z); f.rotation.z = Math.PI / 2; mac.add(f); }
+  for (const [y, z] of [[0.86, -1.32], [0.86, 1.32], [0.86, -0.4], [0.86, 0.4], [-0.86, -1.32], [-0.86, 1.32]]) { const f = mesh(cyl(0.018, 0.018, 0.006, 16), m.metal, -top, y, z); f.rotation.z = Math.PI / 2; mac.add(f); }
+  // Two USB-C ports at each end, up by the hinge, clear of the brackets. Each
+  // is a dark slot with a bright rim and a tongue down the middle.
+  for (const y of [0.6, 0.8]) for (const e of [1, -1]) {
+    mac.add(mesh(slab(0.034, 0.098, 0.006, 0.0165, 0.001), m.metal, PORT, y, e * L / 2), mesh(slab(0.026, 0.09, 0.009, 0.0125, 0.001), m.matt, PORT, y, e * L / 2), mesh(new T.BoxGeometry(0.006, 0.066, 0.011), m.grey, PORT, y, e * L / 2));
+  }
+  // And the headphone jack, on the right-hand end only, between them and the hinge.
+  for (const [q, mat, d] of [[0.0235, m.metal, 0.006], [0.0185, m.matt, 0.009]]) { const j = mesh(cyl(q, q, d, 24), mat, PORT, 0.925, -L / 2); j.rotation.x = Math.PI / 2; mac.add(j); }
   world.add(mac);
 
   /* the brackets, printed from the bottom up */
@@ -92,9 +135,9 @@ export async function homelab(section, built) {
   const blue = m.matt.clone(); blue.color.setHex(0x2f69a8);
   const leads = [
     // power: charger to laptop
-    { a: put(plug(m.white, 0.12, 0.065, 0.2), 1.2, 0.185, 0.37), b: put(plug(m.white, 0.065, 0.12, 0.2), -0.03, HIGH, END), g: tube([[1.2, 0.185, 0.68], [1.02, 0.07, 0.98], [0.72, 0.04, 1.6], [0.5, 0.12, 2.25], [0.2, 0.95, 2.55], [0, HIGH - 0.12, 2.2], [-0.03, HIGH, END + 0.3]], 0.026, 120), m: m.white },
+    { a: put(plug(m.white, 0.12, 0.065, 0.2), 1.2, 0.185, 0.37), b: put(plug(m.white, 0.065, 0.12, 0.2), PORT, HIGH, END), g: tube([[1.2, 0.185, 0.68], [1.02, 0.07, 0.98], [0.72, 0.04, 1.6], [0.5, 0.12, 2.25], [0.2, 0.95, 2.55], [0, HIGH - 0.12, 2.2], [PORT, HIGH, END + 0.3]], 0.026, 120), m: m.white },
     // network: switch to the adapter in the laptop's other port
-    { a: put(plug(m.grey, 0.115, 0.09, 0.17), 1.34, 0.105, 1.41), b: put(plug(m.black, 0.1, 0.17, 0.42), -0.03, LOW, END), g: tube([[1.34, 0.105, 1.68], [1.32, 0.05, 2.05], [1.02, 0.04, 2.5], [0.5, 0.2, 2.85], [0.14, 0.95, 2.85], [-0.01, LOW - 0.1, 2.4], [-0.03, LOW, END + 0.52]], 0.028, 120), m: blue },
+    { a: put(plug(m.grey, 0.115, 0.09, 0.17), 1.34, 0.105, 1.41), b: put(plug(m.black, 0.1, 0.17, 0.42), PORT, LOW, END), g: tube([[1.34, 0.105, 1.68], [1.32, 0.05, 2.05], [1.02, 0.04, 2.5], [0.5, 0.2, 2.85], [0.14, 0.95, 2.85], [-0.01, LOW - 0.1, 2.4], [PORT, LOW, END + 0.52]], 0.028, 120), m: blue },
     // network: switch to the rest of the house
     { a: put(plug(m.grey, 0.115, 0.09, 0.17), 1.66, 0.105, 1.41), g: tube([[1.66, 0.105, 1.68], [1.8, 0.05, 2.0], [2.4, 0.04, 2.3], [3.4, 0.04, 2.1], [5.5, 0.04, 2.6]], 0.028, 70), m: blue },
     // mains
@@ -160,10 +203,28 @@ step.visible = c > 0.5; step.scale.setScalar(Math.max(0.001, S(2.6, 2.8, p)));
     tags.forEach((t) => t.place(p > 3.72 && !built));
     const live = S(3.1, 3.3, p); lamps.forEach((l, j) => { const on = live > 0.5 && (j > 1 ? j === 4 : Math.sin(clock * (9 + j * 4)) + Math.sin(clock * (23 - j * 5)) > -0.4); if (on) l.material.color.setHex(0x8fdc7a); else l.material.color.setScalar(0.2); });
   }
+  // The cursor that shows it turns: takes hold, drags across, lets go, and the
+  // next time drags it back, so the model never drifts. It stops for a real hand.
+  const ghost = document.createElement('span'); ghost.className = 'ghost'; ghost.setAttribute('aria-hidden', 'true');
+  ghost.innerHTML = '<i></i><svg viewBox="0 0 24 24"><path d="M5 2.5v17.2l4.6-4.3 2.9 6.6 3.1-1.4-2.9-6.4h6.3z"/></svg>'; stage.append(ghost);
+  let gt = 0, way = 1, rest = 0.6, gone = 0;
+  function guide(dt) {
+    if (grip) rest = 2.5; else if (p > 3.72) rest -= dt;
+    const on = p > 3.72 && rest <= 0; ghost.classList.toggle('on', on);
+    if (!on) { gt = gone = 0; ghost.classList.remove('press'); return; }
+    gt += dt;
+    const w = canvas.clientWidth, h = canvas.clientHeight, small = camera.aspect < 1 && !built;
+    const [a, b, y] = built ? [0.3, 0.7, 0.6] : small ? [0.26, 0.74, 0.74] : [0.58, 0.84, 0.6];
+    const went = S(1, 2.7, gt), k = way > 0 ? went : 1 - went, idle = S(2.9, 3.8, gt) * (1 - S(4.4, 5.2, gt));
+    turn -= (went - gone) * way * (b - a) * w * 0.006; gone = went;
+    ghost.classList.toggle('press', gt > 0.8 && gt < 2.85);
+    ghost.style.transform = `translate(${(a + (b - a) * k) * w}px, ${(y + 0.02 * Math.sin(went * Math.PI) + 0.09 * idle) * h}px)`;
+    if (gt > 5.2) { gt = gone = 0; way = -way; }
+  }
   function frame(now) {
     raf = 0; if (!seen || document.hidden) return;
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(Math.max(0, now - last) / 1000, 0.05); last = now; pace(dt); pose(dt); r.render(scene, camera);
+    const dt = Math.min(Math.max(0, now - last) / 1000, 0.05); last = now; pace(dt); guide(dt); pose(dt); r.render(scene, camera);
   }
   function wake() { if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   stage.addEventListener('pointerdown', (e) => { if (p < 3.5 || e.button || e.target.closest('a')) return; grip = { x: e.clientX, y: e.clientY, t: e.timeStamp }; try { stage.setPointerCapture(e.pointerId); } catch (x) { /* gone */ } });

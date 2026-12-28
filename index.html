@@ -3,24 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>David Brown · odd jobs, tech and photography</title>
+<title>David Brown · odd jobs, design and tech near Richmond, UK</title>
 <link rel="modulepreload" href="3d/three.js">
 <link rel="modulepreload" href="3d/studio.js">
 <link rel="modulepreload" href="3d/jobs.js">
 <link rel="modulepreload" href="3d/hero.js">
-<meta name="description" content="Dog walking, pressure washing, garden work, tutoring and PC repair near Richmond, UK. Plus photography and the things I am building.">
+<meta name="description" content="I walk dogs, wash cars, fix PCs and tidy gardens near Richmond, UK. I also design in SolidWorks, make videos and light shows.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="David Brown · odd jobs, tech and photography">
-<meta property="og:description" content="Dog walking, pressure washing, garden work, tutoring and PC repair near Richmond, UK. Plus photography and the things I am building.">
+<meta property="og:title" content="David Brown · odd jobs, design and tech near Richmond, UK">
+<meta property="og:description" content="I walk dogs, wash cars, fix PCs and tidy gardens near Richmond, UK. I also design in SolidWorks, make videos and light shows.">
 <meta property="og:image" content="https://dbrown-io.github.io/social-preview.png">
 <meta property="og:url" content="https://dbrown-io.github.io/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="David Brown · odd jobs, tech and photography">
-<meta name="twitter:description" content="Dog walking, pressure washing, garden work, tutoring and PC repair near Richmond, UK. Plus photography and the things I am building.">
+<meta name="twitter:title" content="David Brown · odd jobs, design and tech near Richmond, UK">
+<meta name="twitter:description" content="I walk dogs, wash cars, fix PCs and tidy gardens near Richmond, UK. I also design in SolidWorks, make videos and light shows.">
 <meta name="twitter:image" content="https://dbrown-io.github.io/social-preview.png">
 <link rel="canonical" href="https://dbrown-io.github.io/">
 <meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="styles.css?v=43">
+<link rel="stylesheet" href="styles.css?v=44">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png">
 <link rel="shortcut icon" href="favicon.ico">
@@ -63,13 +63,14 @@
 
 <main>
   <section class="toys dark" data-dark>
-    <noscript><style>.toys .job-links{opacity:1!important;pointer-events:auto!important}.toys{background:#000 url(images/bw/toys-wide.webp) center/cover}@media(max-width:820px){.toys{background-image:url(images/bw/toys-tall.webp)}}</style></noscript>
+    <noscript><style>.toys .job-links{opacity:1!important;pointer-events:auto!important}.toys{background:#000 url(images/bw/toys-wide.webp) center/cover}@media(max-width:820px){.toys{background:var(--still)}.toys .toys-text{padding-block:var(--still-room)}}</style></noscript>
     <div class="toys-text">
-      <h1>Odd jobs, done&nbsp;locally</h1>
-      <p>I walk dogs, wash cars, fix PCs and tidy gardens.</p>
+      <h1>I fix things, build things and walk&nbsp;dogs</h1>
+      <p>David Brown, fifteen, near Richmond, UK. I also design in SolidWorks, make videos and do marketing.</p>
+      <p class="seek"><a class="link" href="services.html?job=work#book">Looking for work experience from July 2027</a></p>
       <div class="actions">
-        <a class="btn" href="services.html#book">Tell me about the job</a>
-        <a class="btn btn--glass" href="#homelab">See what I&rsquo;m building</a>
+        <a class="btn" href="#jobs">I need a job done</a>
+        <a class="btn btn--glass" href="#work">Show me your work</a>
       </div>
     </div>
     <span class="job-label glass" aria-hidden="true"></span>
@@ -84,45 +85,85 @@
     </nav>
   </section>
 
-  <section class="hero dark dogs" data-dark>
+  <section class="hero dark dogs" id="jobs" data-dark>
     <img src="images/pop/david-2655.webp" srcset="images/pop/david-2655.webp 2655w, images/pop/david-1960.webp 1960w, images/pop/david-1200.webp 1200w" sizes="(max-width: 820px) 190vw, 980px" width="2655" height="1560" alt="David Brown" loading="lazy" decoding="async">
     <div class="hero-text">
       <h2>Need a hand?</h2>
-      <p>I&rsquo;m fifteen, near Richmond, UK, and I do the jobs you keep putting off. Dogs, driveways, gardens, slow laptops. You get a price before I start.</p>
+      <p>I do the jobs you keep putting off. Dogs, driveways, gardens, slow laptops. You get a price before I start.</p>
       <div class="actions">
-        <a class="btn" href="services.html">See what I do</a>
+        <a class="btn" href="services.html#book">Tell me about the job</a>
       </div>
     </div>
   </section>
 
-  <section class="lab" id="homelab" aria-label="How the homelab goes together">
-    <div class="stage">
-      <canvas aria-hidden="true"></canvas>
-      <img class="rig" src="images/bw/rig.webp" width="1000" height="933" loading="lazy" decoding="async" alt="">
-      <div class="steps">
-      <div class="step"><h2>My next build</h2><p>An old 2016 MacBook Pro, shut, stood on its edge and used as a home server. I haven&rsquo;t built it yet. This is the plan.</p></div>
-      <div class="step"><h2>The stand is designed</h2><p>I drew both brackets in SolidWorks. The big one holds a 12cm fan that blows along both sides of the laptop. These are my actual CAD files.</p></div>
-      <div class="step"><h2>Then it gets plugged in</h2><p>A network switch, a 200W charger and a lot of cable. <span class="turn">Drag it to look round.</span></p><div class="actions"><a class="btn" href="https://github.com/dbrown-io/homelab" target="_blank" rel="noopener">CAD files on GitHub</a></div></div>
-      </div>
+  <section class="wrap jobs-list" aria-label="Jobs I do">
+    <ul class="six">
+      <li><a class="tile rise" href="services.html?job=dog#book"><img class="toy" data-toy="dog" src="images/bw/toy-dog.webp" width="500" height="360" loading="lazy" decoding="async" alt=""><h3>Dog sitting &amp; walking</h3></a></li>
+      <li><a class="tile rise" href="services.html?job=wash#book"><img class="toy" data-toy="wash" src="images/bw/toy-wash.webp" width="500" height="360" loading="lazy" decoding="async" alt=""><h3>Pressure &amp; car washing</h3></a></li>
+      <li><a class="tile rise" href="services.html?job=garden#book"><img class="toy" data-toy="garden" src="images/bw/toy-garden.webp" width="500" height="360" loading="lazy" decoding="async" alt=""><h3>Garden &amp; outdoor jobs</h3></a></li>
+      <li><a class="tile rise" href="services.html?job=pc#book"><img class="toy" data-toy="pc" src="images/bw/toy-pc.webp" width="500" height="360" loading="lazy" decoding="async" alt=""><h3>PC repair &amp; upgrades</h3></a></li>
+      <li><a class="tile rise" href="services.html?job=tutoring#book"><img class="toy" data-toy="tutoring" src="images/bw/toy-tutoring.webp" width="500" height="360" loading="lazy" decoding="async" alt=""><h3>Tutoring</h3></a></li>
+      <li><a class="tile rise" href="services.html?job=printing#book"><img class="toy" data-toy="printing" src="images/bw/toy-printing.webp" width="500" height="360" loading="lazy" decoding="async" alt=""><h3>3D printing</h3><small>From late January</small></a></li>
+    </ul>
+    <ol class="how rise">
+      <li><b>You tell me the job.</b> What it is and roughly when.</li>
+      <li><b>I send a price and a time.</b> Within two days.</li>
+      <li><b>You pay when it&rsquo;s done.</b> Not before.</li>
+    </ol>
+    <div class="said">
+      <h3>What dog owners say</h3>
+      <figure class="tile rise"><blockquote>Thank you for taking such good care of her. She loves being with you.</blockquote><figcaption>Ruby&rsquo;s owner</figcaption></figure>
+      <figure class="tile rise"><blockquote>You and your family look after him very well and we are very grateful.</blockquote><figcaption>Rocky&rsquo;s owner</figcaption></figure>
+    </div>
+    <div class="trust tile rise">
+      <h3>What you can count on</h3>
+      <ul>
+        <li>A parent knows where I am on every job.</li>
+        <li>Dog jobs can start with a walk you come on.</li>
+        <li>I can put you in touch with someone who has booked me.</li>
+      </ul>
+      <a class="link" href="services.html">How it all works</a>
     </div>
   </section>
 
-  <p class="intro wrap">When I&rsquo;m not on a job I&rsquo;m usually coxing, backstage at a school show, or out with a camera. There&rsquo;s more on the <a class="link" href="about.html">About</a> page.</p>
+  <section class="wrap work" id="work">
+    <div class="head"><h2>My work</h2><a class="more" href="experience.html">All my experience <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    <a class="tile hire dark rise" href="experience.html">
+      <span class="fan" aria-hidden="true"><img src="images/kh-colour-1.webp" width="460" height="996" loading="lazy" decoding="async" alt=""><img src="images/kh-colour-3.webp" width="460" height="996" loading="lazy" decoding="async" alt=""><img src="images/kh-colour-2.webp" width="460" height="996" loading="lazy" decoding="async" alt=""><img src="images/kh-colour-4.webp" width="460" height="996" loading="lazy" decoding="async" alt=""></span>
+      <span class="kicker">Growth and marketing</span>
+      <h3>KidsHustle, a jobs app for teenagers</h3>
+      <p>I made videos that got 20K to 30K views each, came up with the referral scheme and designed these App Store screenshots.</p>
+      <span class="btn">See all my experience</span>
+    </a>
+    <div class="records two">
+      <a class="tile record dark photo rise" href="https://www.instagram.com/reel/DaIkh0BlFz8/" target="_blank" rel="noopener">
+        <img class="cover" src="images/bw/reel.webp" width="1200" height="888" loading="lazy" decoding="async" alt="">
+        <span class="kicker">Video</span>
+        <h3>794K views on my &pound;5 gaming monitor video</h3>
+      </a>
+      <a class="tile record photo rise" id="audio" href="experience.html">
+        <div class="cover pics"><img src="images/pop/desk.webp" width="1200" height="888" loading="lazy" decoding="async" alt="A sound desk glowing in a dark theatre"><img src="images/pop/keys.webp" width="1200" height="702" loading="lazy" decoding="async" alt="The control desk in the dark: screens, a script and rows of lit keys"></div>
+        <span class="kicker">Theatre</span>
+        <h3>I was Audio No.1 on a show, mixing the mics and the music</h3>
+      </a>
+    </div>
+    <article class="tile build rise">
+      <div class="turntable stage"><canvas aria-hidden="true"></canvas><img class="rig" src="images/bw/rig.webp" width="1000" height="933" loading="lazy" decoding="async" alt="A shut laptop on its edge in two brackets, with a fan, a network switch and a charger"><span class="hint" aria-hidden="true">Drag to turn</span></div>
+      <div><span class="kicker">3D design</span>
+      <h3>A stand that turns an old MacBook into a home server</h3>
+      <p>I drew both brackets in SolidWorks, one with a mount for a 12cm fan. The stand is designed, the server isn&rsquo;t built yet.</p>
+      <a class="btn" href="https://github.com/dbrown-io/homelab" target="_blank" rel="noopener">CAD files on GitHub</a></div>
+    </article>
+  </section>
 
   <section class="wrap">
     <div class="head"><h2>On Instagram</h2><a class="more" href="https://www.instagram.com/dbrown.io/" target="_blank" rel="noopener">@dbrown.io <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-    <ul class="posts">
+    <ul class="posts duo">
       <li><a class="tile post rise" href="https://www.instagram.com/dbrown.io/" target="_blank" rel="noopener">
         <span class="by"><img src="images/pop/face.webp" width="36" height="36" loading="lazy" alt="">dbrown.io</span>
         <img class="shot" src="images/bw/post-shopping.webp" width="960" height="720" loading="lazy" decoding="async" alt="">
         <p>The homelab shopping list</p>
         <span class="quote">Everything I need to build it <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-      </a></li>
-      <li><a class="tile post rise" href="https://www.instagram.com/dbrown.io/" target="_blank" rel="noopener">
-        <span class="by"><img src="images/pop/face.webp" width="36" height="36" loading="lazy" alt="">dbrown.io</span>
-        <img class="shot" src="images/bw/post-monitor.webp" width="960" height="720" loading="lazy" decoding="async" alt="">
-        <p>The &pound;5 gaming monitor</p>
-        <span class="quote">About 794K views <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </a></li>
       <li><a class="tile post rise" href="https://www.instagram.com/dbrown.io/" target="_blank" rel="noopener">
         <span class="by"><img src="images/pop/face.webp" width="36" height="36" loading="lazy" alt="">dbrown.io</span>
@@ -133,33 +174,26 @@
     </ul>
   </section>
 
-  <section class="wrap">
-    <a class="tile hire dark rise" href="experience.html">
-      <span class="fan" aria-hidden="true"><img src="images/kh-colour-1.webp" width="460" height="996" loading="lazy" decoding="async" alt=""><img src="images/kh-colour-3.webp" width="460" height="996" loading="lazy" decoding="async" alt=""><img src="images/kh-colour-2.webp" width="460" height="996" loading="lazy" decoding="async" alt=""><img src="images/kh-colour-4.webp" width="460" height="996" loading="lazy" decoding="async" alt=""></span>
-      <span class="kicker">Hiring or collaborating?</span>
-      <h2>Here&rsquo;s what I&rsquo;ve done</h2>
-      <p>Growth and marketing at KidsHustle, laptop brackets I designed in SolidWorks, and how my exams went.</p>
-      <span class="btn">See experience</span>
-    </a>
-  </section>
-
   <section class="contact dark" data-dark>
     <img class="day" src="images/pop/leila-day-1067.webp" srcset="images/pop/leila-day-1067.webp 1067w, images/pop/leila-day-600.webp 600w" sizes="(max-width: 820px) 100vw, 560px" width="1067" height="1600" style="object-position:50% 30%" alt="" loading="lazy" decoding="async">
     <div class="hero-text rise">
       <h2>Want to book something?</h2>
       <p>Tell me what you need and roughly when. I&rsquo;ll reply within two days with a price and a time. You pay when it&rsquo;s done.</p>
+      <p>I&rsquo;m also looking for work experience from July 2027. I&rsquo;m open to anything.</p>
       <div class="actions">
         <a class="btn" href="services.html#book">Tell me about the job</a>
+        <a class="btn btn--glass" href="services.html?job=work#book">Offer me work experience</a>
         <a class="btn btn--glass" href="https://instagram.com/dbrown.io" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><path d="M17.5 6.5h.01"></path></svg>Message me on Instagram</a>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="dark" data-dark>David Brown</footer>
+<footer class="dark" data-dark>Copyright David Brown 2026-27</footer>
 
-<script src="site.js?v=43" defer></script>
-<script src="pages.js?v=43" defer></script>
-<script type="module" src="3d/home.js?v=43"></script>
+<script src="site.js?v=44" defer></script>
+<script src="pages.js?v=44" defer></script>
+<script src="bar.js?v=44" defer></script>
+<script type="module" src="3d/home.js?v=44"></script>
 </body>
 </html>

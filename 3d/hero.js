@@ -74,12 +74,13 @@ export function hero(box) {
     bench(t, i); t.p.copy(t.home); t.v.set(0, 0, 0);
     cast[i] = t; seat(t, i);
   }
-  const turns = [0, 3, 1, 2];
-  const pick = (n) => cast[turns[n % 4]] || cast[turns[(n + 1) % 4]];
-  // After each press, the one pressed two turns ago makes way for the next.
-  function done(n) {
-    const i = turns[(n + 2) % 4], old = cast[i];
-    if (wait || !old) return;
+  // After each press, whichever has gone longest without one makes way.
+  const stale = [0, 1, 2, 3];
+  function done(t) {
+    const j = cast.indexOf(t);
+    if (j >= 0) stale.push(stale.splice(stale.indexOf(j), 1)[0]);
+    const i = stale[0], old = cast[i];
+    if (wait || !old || old === t) return;
     bench(old, i); queue.push(old); cast[i] = null; wait = { i, t: 0.6 };
   }
   function layout() {
@@ -123,7 +124,7 @@ export function hero(box) {
     if (e.button || e.target.closest('a')) return;
     const q = to3(e), t = hit();
     if (!t) return;
-    held = t; t.grab = q.clone(); t.off = t.p.clone().sub(q); moved = 0; last3 = q; lastT = e.timeStamp;
+    held = t; t.grab = q.clone(); t.grip = t.p.clone().sub(q); moved = 0; last3 = q; lastT = e.timeStamp;
     hover(t); box.style.cursor = 'grabbing';
     try { box.setPointerCapture(e.pointerId); } catch (x) { /* gone already */ }
   });
@@ -148,25 +149,70 @@ export function hero(box) {
   ghost.innerHTML = '<i></i><svg viewBox="0 0 24 24"><path d="M5 2.5v17.2l4.6-4.3 2.9 6.6 3.1-1.4-2.9-6.4h6.3z"/></svg>';
   box.append(ghost);
   const tour = ['dog', 'wash', 'printing', 'photography', 'garden'].map((k) => things.find((t) => t.k === k));
-  const demo = { on: false, n: 0, t: 0, x: 0, y: 0, vx: 0, vy: 0, pressed: false };
+  const rnd = (a, b) => a + Math.random() * (b - a), any = (l) => l[Math.floor(Math.random() * l.length)];
+  // Shapes a move can take, as [along, across] at s from 0 to 1. All of them
+  // start and end at nothing, so they only ever bend the way there.
+  const bends = {
+    arc: (s) => [0, Math.sin(Math.PI * s)],
+    late: (s) => [0, Math.sin(Math.PI * s * s)],
+    wave: (s) => [0, Math.sin(2 * Math.PI * s) * 0.6],
+    loop: (s) => { const q = Math.min(1, Math.max(0, (s - 0.25) / 0.5)), w = 2 * Math.PI * q * q * (3 - 2 * q); return [Math.sin(w) * 0.5, (1 - Math.cos(w)) * 0.5]; },
+  };
+  const demo = { on: false, x: 0, y: 0, go: null, seen: [] };
   let real = false;   // a real pointer is on an object
+  // Somewhere to go next: an object it has not just been to, or now and then
+  // an empty spot. How it gets there and what it does there are picked too.
+  function plan(b) {
+    const on = (tall() ? cast : tour).filter((t) => t && !t.off), fresh = on.filter((t) => !demo.seen.includes(t));
+    const t = Math.random() < 0.16 ? null : any(fresh.length ? fresh : on) || null;
+    if (t) demo.seen = [t, ...demo.seen].slice(0, 2);
+    const g = { t, s: 0, wait: 0, x0: demo.x, y0: demo.y, x: rnd(0.12, 0.88) * b.width, y: rnd(0.12, 0.8) * b.height, ax: rnd(-0.25, 0.25), ay: rnd(-0.25, 0.25), w: rnd(1.1, 2.3), clicks: 0 };
+    const [x, y] = spot(g, b), far = Math.hypot(x - g.x0, y - g.y0), dice = Math.random();
+    g.bend = bends[dice < 0.5 ? 'arc' : dice < 0.7 ? 'late' : dice < 0.88 ? 'wave' : 'loop'];
+    g.size = Math.min(far * rnd(0.12, 0.42), b.height * 0.3) * (Math.random() < 0.5 ? -1 : 1);
+    // The whole way there has to stay in the picture: bend the other way if
+    // that fits better, then flatten the curve until it does.
+    const strays = (size) => { let most = 0; for (let i = 1; i < 16; i++) { const [px, py] = along(g, i / 16, x, y, size); most = Math.max(most, 14 - px, px - b.width + 44, 14 - py, py - b.height + 48); } return most; };
+    if (strays(g.size) > strays(-g.size)) g.size *= -1;
+    for (let i = 0; i < 8 && strays(g.size) > 0; i++) g.size *= 0.66;
+    // Fitts's law: a hand takes longer the further it has to go.
+    g.time = (0.3 + 0.27 * Math.log2(far / 40 + 1)) * rnd(0.8, 1.35);
+    g.press = t ? any([0, 1, 1, 1, 1, 2]) : 0;
+    g.first = rnd(0.25, 0.8); g.stay = t ? g.first + g.press * 0.34 + rnd(0.7, 1.7) : rnd(0.1, 0.5);
+    return g;
+  }
+  // A point on the way to x, y: straight there, plus the bend, turned to match.
+  function along(g, e, x, y, size) {
+    const dx = x - g.x0, dy = y - g.y0, far = Math.hypot(dx, dy) || 1, [u, v] = g.bend(e);
+    return [g.x0 + dx * e + (dx * u - dy * v) / far * size, g.y0 + dy * e + (dy * u + dx * v) / far * size];
+  }
+  // Where the target is now. An object keeps drifting, so this is asked every
+  // frame, and the pointer strays over it in a slow figure of eight.
+  function spot(g, b) {
+    if (!g.t) return [g.x, g.y];
+    const s = tmp.copy(g.t.p).project(camera), k = g.t.size / H * b.height / 2;
+    const x = (s.x + 1) / 2 * b.width + k * (g.ax + 0.16 * Math.sin(g.wait * g.w)), y = (1 - s.y) / 2 * b.height + k * (g.ay + 0.12 * Math.sin(g.wait * g.w * 2));
+    return [Math.min(b.width - 40, Math.max(20, x)), Math.min(b.height - 40, Math.max(10, y))];
+  }
   function show(dt) {
     if (clock < 1.5) return;
-    if (!demo.on) { const b = canvas.getBoundingClientRect(); demo.on = true; demo.x = b.width * 0.5; demo.y = b.height * 0.84; }
+    const b = canvas.getBoundingClientRect();
+    if (!demo.on) { demo.on = true; demo.x = b.width * rnd(0.3, 0.7); demo.y = b.height * 0.84; }
     ghost.classList.toggle('on', !held);
-    if (held) { demo.t = 0; demo.pressed = false; return; }
-    const t = tall() ? pick(demo.n) : tour[demo.n % tour.length], b = canvas.getBoundingClientRect(), s = tmp.copy(t.p).project(camera);
-    const gx = Math.min(b.width - 40, Math.max(20, (s.x + 1) / 2 * b.width)), gy = (1 - s.y) / 2 * b.height;
-    // A light spring, so it sweeps over and settles like a hand would.
-    demo.vx += ((gx - demo.x) * 15 - demo.vx * 7.4) * dt; demo.vy += ((gy - demo.y) * 20 - demo.vy * 8.2) * dt;
-    demo.x += demo.vx * dt; demo.y += demo.vy * dt;
+    if (held) { demo.go = null; ghost.classList.remove('press'); return; }
+    if (!demo.go || (demo.go.t && demo.go.t.off)) { ghost.classList.remove('press'); demo.go = plan(b); }
+    const g = demo.go, [x, y] = spot(g, b);
+    g.s = Math.min(1, g.s + dt / g.time);
+    // Minimum jerk: the speed curve of a real arm, slow, quick, slow.
+    const e = g.s ** 3 * (10 - 15 * g.s + 6 * g.s * g.s), [px, py] = along(g, e, x, y, g.size);
+    demo.x = damp(demo.x, Math.min(b.width - 24, Math.max(8, px)), 18, dt); demo.y = damp(demo.y, Math.min(b.height - 30, Math.max(8, py)), 18, dt);
     ghost.style.transform = `translate(${demo.x}px, ${demo.y}px)`;
-    const there = Math.hypot(gx - demo.x, gy - demo.y) < 34;
-    if (there || demo.t) demo.t += dt;
-    if (there && !real) hover(t);
-    if (demo.t > 0.65 && !demo.pressed) { demo.pressed = true; ghost.classList.add('press'); t.size *= 0.84; t.spin.set(0.6, 5.2, 0); }
-    if (demo.t > 0.95) ghost.classList.remove('press');
-    if (demo.t > 2.1) { if (!real) hover(null); if (tall()) done(demo.n); demo.n++; demo.t = 0; demo.pressed = false; }
+    if (g.s < 1) { if (g.s > 0.92 && g.t && !real) hover(g.t); return; }
+    g.wait += dt;
+    if (g.t && !real) hover(g.t);
+    if (g.clicks < g.press && g.wait > g.first + g.clicks * 0.34) { g.clicks++; g.up = g.wait + 0.2; ghost.classList.add('press'); g.t.size *= 0.84; g.t.spin.set(rnd(-0.9, 0.9), any([-1, 1]) * rnd(3.6, 5.6), 0); }
+    if (g.up && g.wait > g.up) { g.up = 0; ghost.classList.remove('press'); }
+    if (g.wait > g.stay) { if (!real) hover(null); if (g.t && tall()) done(g.t); demo.go = null; }
   }
 
   const ease = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
@@ -186,7 +232,7 @@ export function hero(box) {
       const born = clock - t.i * 0.025;
       if (born < 0) return;
       t.size = damp(t.size, t.want * (t === over ? 1.1 : 1), clock < 1.2 ? 11 : 6, dt);
-      if (t === held) { tmp.copy(t.grab).add(t.off); t.p.lerp(tmp, 1 - Math.exp(-24 * dt)); t.p.z = damp(t.p.z, 1.2, 8, dt); return; }
+      if (t === held) { tmp.copy(t.grab).add(t.grip); t.p.lerp(tmp, 1 - Math.exp(-24 * dt)); t.p.z = damp(t.p.z, 1.2, 8, dt); return; }
       const fx = Math.sin(clock * 0.5 + t.i * 1.7) * 0.12 * (t.drift ?? 1), fy = Math.cos(clock * 0.62 + t.i * 2.3) * 0.16 * (t.drift ?? 1);
       tmp.copy(t.home); tmp.x += fx; tmp.y += fy; tmp.sub(t.p);
       // A tight spring for the launch, a loose one for drifting about after.

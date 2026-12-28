@@ -1,36 +1,9 @@
-// Shared by every page: the bar's tone, arrivals on scroll, the bend in the
+// Shared by every page: arrivals on scroll, the bend in the
 // glass. The page is complete without it.
 (function () {
   var all = function (s) { return [].slice.call(document.querySelectorAll(s)); };
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var bar = all('.bar .dock, .bar .dock > *');
-
-  // Which parts of the bar are over white. Each piece looks at what is behind
-  // its own middle, read fresh every time: on a phone the browser's bars slide
-  // in and out and the notch pushes things down, so no height can be assumed.
-  var dark = [], due = 0;
-  function look() {
-    due = 0;
-    // Pulled past an end, the page moves but the bar does not. Undo the pull.
-    var room = document.documentElement.scrollHeight - window.innerHeight, y = window.scrollY;
-    var pull = y < 0 ? -y : y > room && room > 0 ? room - y : 0;
-    var spots = bar.map(function (b) { var r = b.getBoundingClientRect(); return r.top + r.height / 2 + pull; });
-    var under = dark.map(function (d) { return d.getBoundingClientRect(); });
-    bar.forEach(function (b, n) {
-      var p = spots[n];
-      b.classList.toggle('on-light', !under.some(function (r) { return r.top <= p && r.bottom > p && r.right > r.left; }));
-    });
-  }
-  function soon() { if (!due) due = requestAnimationFrame(look); }
-  function tone() {
-    dark = all('[data-dark], .tile.dark').filter(function (d) { return !d.closest('.leaving'); });
-    look();
-  }
-  tone();
-  document.addEventListener('page:show', tone);
-  window.addEventListener('scroll', soon, { passive: true });
-  ['resize', 'orientationchange', 'pageshow'].forEach(function (e) { window.addEventListener(e, soon); });
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', soon);
 
   /* ------------------------------------------------ arrivals on scroll */
   if (!reduced) {
