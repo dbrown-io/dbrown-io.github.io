@@ -5,27 +5,32 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var bar = all('.bar .dock, .bar .dock > *');
 
-  // Which parts of the bar are over white. Each piece watches one thin line
-  // across the screen at its own height, so nothing is measured on scroll.
-  var watch;
-  function tone() {
-    if (watch) watch.forEach(function (w) { w.disconnect(); });
-    var vh = window.innerHeight, dark = all('[data-dark], .tile.dark').filter(function (d) { return !d.closest('.leaving'); });
-    watch = [0, 1].map(function (n) {
-      var pieces = bar.filter(function (b) { return (b.getBoundingClientRect().top > vh / 2) === !!n; });
-      var y = n ? vh - 40 : 34, over = new Set();
-      var w = new IntersectionObserver(function (es) {
-        es.forEach(function (e) { over[e.isIntersecting ? 'add' : 'delete'](e.target); });
-        pieces.forEach(function (b) { b.classList.toggle('on-light', !over.size); });
-      }, { rootMargin: -y + 'px 0px ' + -(vh - y - 1) + 'px 0px' });
-      if (pieces.length) dark.forEach(function (d) { w.observe(d); });
-      return w;
+  // Which parts of the bar are over white. Each piece looks at what is behind
+  // its own middle, read fresh every time: on a phone the browser's bars slide
+  // in and out and the notch pushes things down, so no height can be assumed.
+  var dark = [], due = 0;
+  function look() {
+    due = 0;
+    // Pulled past an end, the page moves but the bar does not. Undo the pull.
+    var room = document.documentElement.scrollHeight - window.innerHeight, y = window.scrollY;
+    var pull = y < 0 ? -y : y > room && room > 0 ? room - y : 0;
+    var spots = bar.map(function (b) { var r = b.getBoundingClientRect(); return r.top + r.height / 2 + pull; });
+    var under = dark.map(function (d) { return d.getBoundingClientRect(); });
+    bar.forEach(function (b, n) {
+      var p = spots[n];
+      b.classList.toggle('on-light', !under.some(function (r) { return r.top <= p && r.bottom > p && r.right > r.left; }));
     });
+  }
+  function soon() { if (!due) due = requestAnimationFrame(look); }
+  function tone() {
+    dark = all('[data-dark], .tile.dark').filter(function (d) { return !d.closest('.leaving'); });
+    look();
   }
   tone();
   document.addEventListener('page:show', tone);
-  var width = window.innerWidth;
-  window.addEventListener('resize', function () { if (window.innerWidth !== width) { width = window.innerWidth; tone(); } });
+  window.addEventListener('scroll', soon, { passive: true });
+  ['resize', 'orientationchange', 'pageshow'].forEach(function (e) { window.addEventListener(e, soon); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', soon);
 
   /* ------------------------------------------------ arrivals on scroll */
   if (!reduced) {
