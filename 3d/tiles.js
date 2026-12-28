@@ -1,0 +1,65 @@
+// The job pictures on Services and Experience, brought to life: each object
+// does its job as it scrolls in, and again when it is pointed at, and leans
+// towards the pointer. One hidden renderer draws them all, one at a time and
+// only while something moves; every tile keeps its picture until then.
+import { T, studio, mats, mesh, slab, damp } from './studio.js';
+import { jobs, bloom } from './jobs.js';
+
+const S = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+const out = (t) => 1 - Math.pow(1 - Math.min(1, t), 3);
+const spring = (t) => (t <= 0 ? 0 : 1 - Math.exp(-5.5 * t) * Math.cos(9 * t));
+const tilt = { wash: [0.32, -0.75, 0.04], printing: [0.26, -0.5, 0.03], pc: [0.3, 0.5, 0.22], garden: [0.32, 0.4, -0.05], tutoring: [0.5, 0.6, 0.08] };
+
+// How each one acts it out. t is seconds since it started; true when finished.
+const act = {
+  wash(o, t) { const k = out(t / 1.5), x = (1 - k) * -4.6; o.move.position.x = x; o.job.userData.wheels.forEach((w) => { w.rotation.z = -x / 0.27; }); o.job.rotation.z = S(1.05, 1.3, t) * (1 - S(1.3, 1.75, t)) * -0.05; return t > 1.8; },
+  tutoring(o, t) { const u = Math.min(1, t / 1.25); o.move.position.y = 4 * u * (1 - u) * 0.62 - 0.1; o.job.rotation.set(-u * Math.PI * 2, u * Math.PI * 2, 0); const land = t - 1.25; o.move.scale.y = land > 0 ? 1 - 0.13 * Math.exp(-7 * land) * Math.cos(16 * land) : 1; return t > 2; },
+  // The top third unwinds, then is printed again, smoothly.
+  printing(o, t) { const u = t < 0.9 ? 1 - S(0.1, 0.9, t) * 0.32 : 0.68 + Math.min(1, (t - 0.9) / 5) * 0.32; o.job.userData.run(u, 1 - S(0, 0.5, t) + S(5.9, 6.7, t)); return t > 6.8; },
+  garden(o, t) { const u = o.job.userData; u.plant.scale.set(1, Math.max(0.001, spring(t * 0.9)), 1); u.leaves.forEach((l, i) => { const k = Math.max(0.001, spring(t - 0.45 - i * 0.16)); l.scale.set(...l.userData.s.map((v) => v * k)); }); return t > 2.2; },
+  pc(o, t) { const k = S(0.15, 0.75, t); o.job.position.y = 0.16 + (1 - k) * 0.95 - S(0.85, 0.98, t) * 0.22; o.slot.position.y = -0.42 - Math.sin(S(0.85, 1.25, t) * Math.PI) * 0.05; return t > 1.4; }
+};
+
+export function tiles(pics) {
+  const hidden = document.createElement('canvas');
+  Object.defineProperty(hidden, 'clientWidth', { value: 500 }); Object.defineProperty(hidden, 'clientHeight', { value: 360 });
+  const { r, scene, camera, fit } = studio(hidden, { fov: 24, fill: 0.5 });
+  camera.position.z = 6.9; fit();
+  const all = pics.map((img) => {
+    const k = img.dataset.toy, m = mats(), o = { k, m, img, t: -1, x: 0, y: 0, gx: 0, gy: 0, live: false };
+    o.job = jobs[k](m); o.tint = bloom(k, m); o.warm = 0; o.move = new T.Group(); o.root = new T.Group(); o.move.add(o.job); o.root.add(o.move); o.root.visible = false; scene.add(o.root);
+    if (k === 'pc') { o.slot = new T.Group(); o.slot.add(mesh(slab(2.86, 0.2, 0.3, 0.04, 0.02), m.matt)); for (const s of [-1, 1]) o.slot.add(mesh(slab(0.16, 0.42, 0.22, 0.04, 0.02), m.white, s * 1.38, 0.13)); o.move.add(o.slot); o.move.scale.setScalar(0.92); o.job.position.y = -0.06; o.slot.position.y = -0.42; }
+    const c = document.createElement('canvas'); c.className = img.className; c.width = 1000; c.height = 720; c.setAttribute('aria-hidden', 'true'); o.c = c; o.ctx = c.getContext('2d');
+    const tile = img.closest('.tile');
+    tile.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const b = tile.getBoundingClientRect(); o.gx = (e.clientX - b.left) / b.width * 2 - 1; o.gy = (e.clientY - b.top) / b.height * 2 - 1; wake(); });
+    tile.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && o.t < 0) { o.t = 0; wake(); } });
+    tile.addEventListener('pointerleave', () => { o.gx = o.gy = 0; wake(); });
+    tile.addEventListener('focusin', () => { if (o.t < 0) { o.t = 0; wake(); } });
+    return o;
+  });
+  let raf = 0, last = 0;
+  function draw(o) {
+    const [a, b, c] = tilt[o.k]; o.root.rotation.set(a + o.y * 0.22, b + o.x * 0.5, c);
+    o.root.visible = true; r.render(scene, camera); o.root.visible = false;
+    o.ctx.clearRect(0, 0, 1000, 720); o.ctx.drawImage(hidden, 0, 0, 1000, 720);
+    if (!o.live) { o.live = true; o.img.replaceWith(o.c); }
+  }
+  function frame(now) {
+    raf = 0; const dt = Math.min(Math.max(0, now - last) / 1000, 0.05); last = now; let more = false;
+    all.forEach((o) => {
+      const turning = Math.abs(o.gx - o.x) + Math.abs(o.gy - o.y) > 0.004;
+      const cold = o.woke && o.warm < 0.99;
+      if (o.t < 0 && !turning && !cold) return;
+      // Doing its job, it comes into its own colour, and keeps it.
+      o.woke = true; o.warm = damp(o.warm, 1, 2.2, dt); o.tint(o.warm);
+      o.x = damp(o.x, o.gx, 7, dt); o.y = damp(o.y, o.gy, 7, dt);
+      if (o.t >= 0) { const end = act[o.k](o, o.t); o.t = end ? -1 : o.t + dt; }
+      draw(o); more = true;
+    });
+    if (more && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  document.addEventListener('visibilitychange', wake);
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; io.unobserve(e.target); const o = all.find((x) => x.tile === e.target); setTimeout(() => { if (o.t < 0) { o.t = 0; wake(); } }, 250); }), { threshold: 0.45 });
+  all.forEach((o) => { o.tile = o.img.closest('.tile'); io.observe(o.tile); });
+}

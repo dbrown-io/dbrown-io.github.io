@@ -1,0 +1,9 @@
+<!-- Makes the pictures of the seven jobs used on the Services page: open it, and
+     each canvas is one picture. Not linked from the site. -->
+<body style="margin:0;background:#f4f4f4"><script type="module">
+import { T, studio, mats } from './studio.js'; import { jobs } from './jobs.js';
+const tilt = { dog: [.4,.3,0], photography: [.16,-.55,.06], wash: [.32,-.75,.04], printing: [.26,-.5,.03], pc: [.3,.5,.22], garden: [.32,.4,-.05], tutoring: [.5,.6,.08] };
+for (const k in jobs) { const c = document.createElement('canvas'); c.id = k; c.style.cssText = 'width:500px;height:360px;float:left'; document.body.append(c);
+  const { r, scene, camera, fit } = studio(c, { fov: 24, fill: .5 }); const o = jobs[k](mats()); o.rotation.set(...tilt[k]); scene.add(o); camera.position.z = 6.9; fit(); r.render(scene, camera); }
+document.title = 'ok';
+</script>
