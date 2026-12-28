@@ -732,9 +732,9 @@ body.lightbox-open { overflow: hidden; }
   .hero { min-height: 88vh; min-height: 88svh; }
   .hero--home img, .hero--home canvas { object-position: 50% 100%; }
   /* The photo is landscape: on a phone it stops at 4:5 so it stays sharp. */
-  .dogs { display: flex; flex-direction: column; align-items: stretch; min-height: 0; }
-  .dogs img { position: static; height: auto; aspect-ratio: 4 / 5; object-position: 57% 50%; }
-  .dogs::after { background: linear-gradient(rgba(0,0,0,.55), transparent 120px); z-index: 0; pointer-events: none; }
+  .dogs { --corner: 28px; display: flex; flex-direction: column; align-items: stretch; min-height: 0; padding-top: 28px; }
+  .dogs img { position: static; width: calc(100% - 2 * var(--gut)); margin-inline: auto; height: auto; aspect-ratio: 4 / 5; object-position: 57% 50%; border-radius: 28px; }
+  .dogs::after { content: none; }
   .dogs .hero-text { padding-block: 36px 72px; }
   .hero:not(.hero--home, .hero--side, .dogs) img { inset: auto 0 0; height: 64%; object-position: 84% 50%; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
   body::after { display: block; }
