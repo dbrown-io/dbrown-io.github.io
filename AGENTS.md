@@ -85,6 +85,12 @@ fly out (`3d/hero.js`), the six job cards burst from behind David (`jobs()` in
 the row, which is where they really are. A phone has no ring: they go straight to
 the grid. Scrolling back up undoes it. The words are never crossed.
 
+Cards that sit together wait as a pile and bounce out (`bundle()` in `site.js`),
+on every page. A long group is split into piles that fit on a screen, and a card
+with nothing to overlap never piles. The wall on Experience does it each time the
+page is opened. A card a link leads to must be in its place before the page
+scrolls, or it lands beside it.
+
 The cursor on Home goes in rounds, every object once in a random order. It clicks
 or double clicks each and picks three up. A real press sends it away for a second.
 

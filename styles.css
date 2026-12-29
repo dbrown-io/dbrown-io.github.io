@@ -1084,6 +1084,16 @@ body::after, .haze i + i { background: var(--below); }
 .pack > *, .pack li { transition: translate .95s var(--e-bounce) calc(var(--n, 0) * 45ms), rotate .95s var(--e-bounce) calc(var(--n, 0) * 45ms), scale .7s var(--e-bounce) calc(var(--n, 0) * 45ms); }
 .pack.tied > :not(ul, .me), .pack.tied li { translate: var(--bx) var(--by); rotate: var(--br); scale: .72; transition: none; }
 .pack.tied { pointer-events: none; }
+.kin.tied { translate: var(--bx) var(--by); rotate: var(--br); scale: .72; transition: none; pointer-events: none; }
+.kin.out { transition: translate .95s var(--e-bounce) calc(var(--n, 0) * 45ms), rotate .95s var(--e-bounce) calc(var(--n, 0) * 45ms), scale .7s var(--e-bounce) calc(var(--n, 0) * 45ms); }
+.kin.tied, .kin.out { transform-origin: var(--o); }
+.kin.tied:is(.tile), .kin.tied > :is(.tile, .post) { box-shadow: 0 0 0 1px rgba(0,0,0,.05), 0 16px 44px rgba(0,0,0,.16); }
+.wall .kin { animation: appear .3s var(--e-out) backwards; }
+.wall .kin.tied { scale: 1.12; }
+.wall .kin.tied a > :is(b, span) { opacity: 0; }
+.wall .kin.out a > :is(b, span) { transition: opacity .45s var(--e-out) calc(.3s + var(--n, 0) * 45ms); }
+@media (max-width: 559px) { .wall .kin.tied { scale: 1.9; } }
+@keyframes appear { from { opacity: 0; } }
 
 /* Need a hand: David in the middle, and the six jobs round him. */
 .crew { position: relative; padding: 84px var(--gut) 84px; background: #000; text-align: center; }

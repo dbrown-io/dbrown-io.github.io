@@ -83,41 +83,92 @@
   emojis(); document.addEventListener('page:show', function (e) { if (e.detail.fresh) emojis(); });
 
   /* ------------------------------------------------ the bundles */
-  // A group of tiles waits as one messy pile and bounces out to its places
-  // when it is properly on screen. It is tied up again only once it is back
-  // below the screen, so nothing moves away while it is being read.
-  function bundle() {
-    [ ['.records', '.records > *'], ['.posts.duo', '.posts.duo > li']].forEach(function (q) {
-      var g = document.querySelector('main ' + q[0]);
-      if (!g || g.classList.contains('pack')) return;
-      var kids = all('main ' + q[1]), tied = false;
-      var tie = function () {
-        if (tied || root.classList.contains('still')) return;
-        var G = g.getBoundingClientRect(), lean = [-7, 5, -3, 8, -5, 3];
-        kids.forEach(function (k, i) {
-          var b = k.getBoundingClientRect();
-          k.style.setProperty('--bx', Math.round(G.left + G.width / 2 - b.left - b.width / 2 + (i % 3 - 1) * 9) + 'px');
-          k.style.setProperty('--by', Math.round(G.top + G.height / 2 - b.top - b.height / 2 + (i % 2 ? 7 : -7)) + 'px');
-          k.style.setProperty('--br', lean[i % 6] + 'deg');
-          k.style.setProperty('--n', i);
-        });
-        tied = true; g.classList.add('tied'); g.dispatchEvent(new Event('tied'));
-      };
-      var free = function () { if (!tied) return; tied = false; g.classList.remove('tied'); g.dispatchEvent(new Event('burst')); };
-      var look = function () {
-        if (!g.isConnected) return;
-        var b = g.getBoundingClientRect();
-        if (!b.width) return;
-        if (b.top > innerHeight + 60) tie();
-        else if (tied && (b.top + Math.min(b.height / 2, innerHeight * 0.3) < innerHeight * 0.8 || root.classList.contains('still'))) free();
-      };
-      g.classList.add('pack');
-      kids.forEach(function (k) { (k.matches('.rise') ? [k] : [].slice.call(k.querySelectorAll('.rise'))).forEach(function (r) { io.unobserve(r); r.classList.remove('rise', 'wait'); }); });
-      g.addEventListener('focusin', free);
-      addEventListener('scroll', look, { passive: true });
-      addEventListener('resize', function () { if (tied) { tied = false; g.classList.remove('tied'); look(); } });
-      look();
+  // Cards that belong together wait as one messy pile and bounce out to their
+  // places once they are properly on screen. A long group goes in several piles,
+  // each of rows that can be seen at once. A card with nothing to overlap just
+  // arrives. A pile is only tied again once it is back below the screen, so
+  // nothing moves away while it is being read.
+  var piles = [], LEAN = [-7, 5, -3, 8, -5, 3];
+  function split(g, kids) {
+    var most = innerHeight, rows = [], out = [], at = [];
+    kids.forEach(function (k) {
+      var b = k.getBoundingClientRect(), r = rows[rows.length - 1];
+      if (!b.width) return;
+      if (r && b.top < r.bottom - 4) { r.kids.push(k); r.bottom = Math.max(r.bottom, b.bottom); }
+      else rows.push({ kids: [k], top: b.top, bottom: b.bottom });
     });
+    if (g.closest('.wall')) return [kids];
+    var tall = function (a, r) { return r.bottom - a[0].top; }, count = function (a) { return a.reduce(function (n, r) { return n + r.kids.length; }, 0); };
+    rows.forEach(function (r) {
+      if (at.length && tall(at, r) > most * (count(at) < 2 ? 1.9 : 1.05)) { out.push(at); at = []; }
+      at.push(r);
+    });
+    var last = out[out.length - 1];
+    if (last && count(at) === 1 && tall(last, at[0]) < most * 1.9) last.push(at[0]); else out.push(at);
+    return out.filter(function (a) { return count(a) > 1; }).map(function (a) { return a.reduce(function (n, r) { return n.concat(r.kids); }, []); });
+  }
+  function box(p) {
+    var a = p.ends.map(function (k) { return k.getBoundingClientRect(); });
+    return { left: Math.min.apply(0, a.map(function (b) { return b.left; })), right: Math.max.apply(0, a.map(function (b) { return b.right; })), top: Math.min.apply(0, a.map(function (b) { return b.top; })), bottom: Math.max.apply(0, a.map(function (b) { return b.bottom; })) };
+  }
+  function tie(p) {
+    var mark = location.hash && document.getElementById(location.hash.slice(1));
+    // A card that a link leads to stays put, or the page would land beside it.
+    if (p.tied || root.classList.contains('still') || mark && p.kids.some(function (k) { return k.contains(mark); })) return;
+    p.kids.forEach(function (k) { k.classList.remove('out'); });
+    // On the wall it is the pictures that make the pile. Their names come after.
+    var wall = p.kids[0].closest('.wall'), far = wall ? 2.2 : 1;
+    var own = p.kids.map(function (k) { return k.getBoundingClientRect(); }), B = box(p);
+    var at = wall ? p.kids.map(function (k) { return k.querySelector('img, i').getBoundingClientRect(); }) : own;
+    var x = (B.left + B.right) / 2, y = B.top + Math.min((B.bottom - B.top) / 2, innerHeight * 0.4);
+    p.top = B.top + scrollY; p.tall = B.bottom - B.top; p.tied = true;
+    p.kids.forEach(function (k, i) {
+      var b = at[i], o = own[i], set = { '--bx': Math.round(x - b.left - b.width / 2 + (i % 3 - 1) * 9 * far) + 'px', '--by': Math.round(y - b.top - b.height / 2 + (i % 2 ? 7 : -7) * far) + 'px', '--br': (LEAN[i % 6] * Math.min(1, 420 / b.width) * (wall ? 1.5 : 1)).toFixed(1) + 'deg', '--o': Math.round(b.left - o.left + b.width / 2) + 'px ' + Math.round(b.top - o.top + b.height / 2) + 'px', '--n': i };
+      for (var n in set) k.style.setProperty(n, set[n]);
+      k.classList.add('tied');
+    });
+  }
+  function free(p, now) {
+    if (!p.tied) return;
+    p.tied = false; clearTimeout(p.wait);
+    p.kids.forEach(function (k) { k.classList.toggle('out', !now); k.classList.remove('tied'); });
+    // At once, without the ease a card has of its own, so it can be measured.
+    if (now) { p.kids.forEach(function (k) { k.style.transition = 'none'; }); void p.ends[0].offsetWidth; p.kids.forEach(function (k) { getComputedStyle(k).translate; k.style.transition = ''; }); }
+    if (!now) p.wait = setTimeout(function () { if (!p.tied) p.kids.forEach(function (k) { k.classList.remove('out'); }); }, 1000 + p.kids.length * 45);
+  }
+  function look() {
+    piles.forEach(function (p) {
+      if (!p.ends[0].isConnected || p.hold) return;
+      // While it is tied its cards are not where they belong, so go by where they were.
+      var top = p.tied ? p.top - scrollY : box(p).top, still = root.classList.contains('still');
+      if (!p.tied) { if (top > innerHeight + 60) tie(p); }
+      else if (still || top + Math.min(p.tall / 2, innerHeight * 0.3) < innerHeight * 0.8) free(p);
+    });
+  }
+  // What is already in view when a page opens is shown as a pile for a moment.
+  function deal(p) {
+    tie(p); if (!p.tied) return;
+    p.hold = true; setTimeout(function () { p.hold = false; look(); free(p); }, 420);
+  }
+  function bundle(e) {
+    ['.wall ul', '.bento', '.said', '.records', '.projects', '.posts.duo'].forEach(function (q) {
+      all('main ' + q).forEach(function (g) {
+        if (g.piled) { if (e && g.closest('.wall') && scrollY < 40) g.piled.forEach(deal); return; }
+        var kids = [].slice.call(g.children).filter(function (k) { return !k.matches('h2, h3, p'); });
+        g.piled = split(g, kids).map(function (set) {
+          set.forEach(function (k) {
+            k.classList.add('kin');
+            (k.matches('.rise') ? [k] : [].slice.call(k.querySelectorAll('.rise'))).forEach(function (r) { io.unobserve(r); r.classList.remove('rise', 'wait'); });
+          });
+          var p = { kids: set, ends: set, tied: false }, b = box(p);
+          set.forEach(function (k) { k.addEventListener('focusin', function () { free(p); }); });
+          if (b.top < innerHeight * 0.8 && b.bottom > 80) deal(p);
+          return p;
+        });
+        piles = piles.concat(g.piled);
+      });
+    });
+    look();
   }
 
   /* ------------------------------------------------ the six jobs */
@@ -210,7 +261,17 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); look(); });
     measure(); look();
   }
-  if (!reduced) { bundle(); jobs(); document.addEventListener('page:show', function () { bundle(); jobs(); }); }
+  if (!reduced) {
+    bundle(); jobs(); document.addEventListener('page:show', function (e) { bundle(e); jobs(); });
+    addEventListener('scroll', look, { passive: true }); document.addEventListener('motion', look);
+    var wide = innerWidth;
+    addEventListener('resize', function () { if (innerWidth === wide) return; wide = innerWidth; piles.forEach(function (p) { free(p, true); }); });
+    // A link to a card further down has to find it in its place.
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href*="#"]'), t = a && a.pathname === location.pathname && a.hash && document.getElementById(a.hash.slice(1));
+      if (t) piles.forEach(function (p) { if (p.kids.some(function (k) { return k.contains(t); })) free(p, true); });
+    }, true);
+  }
 
   // The stage lamps only swing while they can be seen.
   if (!reduced && window.IntersectionObserver) {
