@@ -139,7 +139,7 @@
       // Every picture on it is fetched now, the top ones first, so nothing is
       // still loading by the time the page is opened or scrolled.
       var pics = [].slice.call(p.main.querySelectorAll('img'));
-      pics.forEach(function (i, n) { if (saving && n > 1) return; if (n > 1) i.fetchPriority = 'low'; i.loading = 'eager'; });
+      pics.forEach(function (i, n) { if (saving && n > 1) return; if (n > 1) i.fetchPriority = 'low'; if (!thin || n < 2) i.loading = 'eager'; });
       p.ready = Promise.all(pics.slice(0, 2).map(function (i) { return i.decode().catch(function () {}); }));
       return (kept[f] = p);
     }).catch(function (e) { delete coming[f]; throw e; }));
@@ -168,13 +168,25 @@
     if (reduced.matches || !document.querySelector('main [data-toy], main .turntable, main .toys')) return 0;
     return Promise.all(['hero', 'tiles', 'homelab', 'brackets'].map(function (f) { return import('./3d/' + f + '.js').catch(function () {}); }));
   }
+  // Nothing extra is fetched or read while the opening is playing or the page is
+  // being scrolled: that is when it would be felt.
+  var scrolled = 0, opened = performance.now(), thin = navigator.connection && navigator.connection.effectiveType && navigator.connection.effectiveType !== '4g';
+  addEventListener('scroll', function () { scrolled = performance.now(); }, { passive: true });
+  function calm() {
+    return new Promise(function (ok) {
+      (function ask() {
+        var now = performance.now();
+        if (now - opened > 4000 && now - scrolled > 700) { if (window.requestIdleCallback) requestIdleCallback(ok, { timeout: 1500 }); else ok(); } else setTimeout(ask, 250);
+      })();
+    });
+  }
   if (!saving) {
     var start = function () {
       var order = ['index.html'].concat(links.map(file)).filter(function (f, i, l) { return f !== here && l.indexOf(f) === i; });
       Promise.all([pictures(document.querySelector('main')), moving()]).then(function () {
         keep();
         return order.reduce(function (before, f) {
-          return before.then(function () { return get(f); }).then(function (p) { return pictures(p.main).then(function () { keep(p.scripts.map(function (x) { return new URL(x.src, location).href; })); }); }).catch(function () {});
+          return before.then(calm).then(function () { return get(f); }).then(function (p) { return (thin ? Promise.resolve() : pictures(p.main)).then(function () { keep(p.scripts.map(function (x) { return new URL(x.src, location).href; })); }); }).catch(function () {});
         }, Promise.resolve());
       }).then(function () {
         var p = kept['photography.html'], big = p ? [].map.call(p.main.querySelectorAll('a.photo'), function (a) { return a.href; }) : [];
@@ -212,12 +224,21 @@
     return box;
   }
 
-  function open(url, back) {
+  // Every step back or forward goes to where that step was left: its scroll,
+  // and the job it had picked. The place is written into the step itself.
+  var still = 0;
+  function note() { clearTimeout(still); try { history.replaceState(Object.assign({}, history.state, { y: Math.round(window.scrollY) }), ''); } catch (e) { /* framed */ } }
+  window.addEventListener('scroll', function () { clearTimeout(still); still = setTimeout(note, 180); }, { passive: true });
+  try { history.scrollRestoration = 'manual'; } catch (e) { /* framed */ }
+  function away(url) { note(); try { history.pushState(null, '', url); } catch (e) { /* framed */ } }
+
+  function open(url, back, y) {
     var f = file(url), mine = ++turn;
     if (f === here) {
       mark(f);
-      if (!back && url.href !== location.href) try { history.pushState(null, '', url); } catch (e) { /* framed */ }
+      if (!back && url.href !== location.href) away(url);
       show(url, false);
+      if (back && y != null) { window.scrollTo({ top: y, behavior: 'instant' }); return; }
       var t = url.hash && document.getElementById(url.hash.slice(1));
       if (t) t.scrollIntoView(); else window.scrollTo(0, 0);
       return;
@@ -229,8 +250,7 @@
         var was = kept[here], shut = document.querySelector('.lightbox:not([hidden]) .lightbox-close'), inside = was.main.contains(document.activeElement);
         if (shut) shut.click();
         was.y = window.scrollY;
-        if (!back) try { history.pushState(null, '', url); } catch (e) { /* framed */ }
-        try { history.scrollRestoration = 'manual'; } catch (e) { /* framed */ }
+        if (!back) away(url);
         var spot = was.main.nextSibling, box = lay(was.main);
         document.body.insertBefore(p.main, spot);
         document.body.classList.toggle('dark', p.dark); document.body.toggleAttribute('data-dark', p.dark);
@@ -238,7 +258,7 @@
         var meta = document.querySelector('meta[name="description"]'); if (meta && p.about) meta.content = p.about;
         here = f;
         var t = url.hash && document.getElementById(url.hash.slice(1));
-        window.scrollTo({ top: back ? p.y : 0, behavior: 'instant' });
+        window.scrollTo({ top: back ? (y == null ? p.y : y) : 0, behavior: 'instant' });
         if (t && !back) t.scrollIntoView({ behavior: 'instant' });
         if (inside) { p.main.tabIndex = -1; p.main.focus({ preventScroll: true }); }
         said.textContent = p.title;
@@ -262,9 +282,16 @@
     if (slid && dock.contains(l)) { slid = false; e.preventDefault(); return; }
     var u = new URL(l.href), base = location.pathname.replace(/[^/]*$/, '');
     if (u.origin !== location.origin || u.pathname.replace(/[^/]*$/, '') !== base || !/^(\w+\.html)?$/.test(u.pathname.slice(base.length))) return;
-    if (file(u) === here && u.hash && !u.search) return;
+    if (file(u) === here && u.hash && !u.search) { note(); return; }
     e.preventDefault();
     open(u);
   });
-  window.addEventListener('popstate', function () { if (file(location) !== here) open(new URL(location.href), true); });
+  window.addEventListener('popstate', function (e) {
+    clearTimeout(still);
+    var s = e.state || {};
+    if (e.defaultPrevented || s.photo) return;
+    open(new URL(location.href), true, s.y);
+  });
+  // A reload comes back to the same place too.
+  if (history.state && history.state.y && !location.hash) window.scrollTo({ top: history.state.y, behavior: 'instant' });
 })();

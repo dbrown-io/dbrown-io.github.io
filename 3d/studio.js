@@ -4,26 +4,28 @@ import * as T from './three.js';
 
 export function studio(canvas, opts) {
   const r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  r.debug.checkShaderErrors = false; // asking makes the browser stop and wait
   r.toneMapping = T.ACESFilmicToneMapping;
   r.toneMappingExposure = opts.exposure || 1;
   const scene = new T.Scene();
   scene.environment = softboxes(r, opts.fill || 0.04);
   const camera = new T.PerspectiveCamera(opts.fov || 30, 1, 0.1, 100);
-  // Drawn at twice the size and shrunk, which is what keeps the edges smooth on
-  // an ordinary screen. Very big windows are held to about nine million pixels.
+  // Drawn larger than it is shown and shrunk, which keeps the edges smooth on an
+  // ordinary screen, up to a limit: a whole window of it is a lot to fill.
   const own = window.devicePixelRatio || 1;
-  let most = Math.min(Math.max(own, 2), 2.5), slow = 0;
+  const cap = opts.pixels || 9e6;
+  let most = Math.min(Math.max(own, opts.pixels ? 1.5 : 2), opts.pixels ? 2 : 2.5), slow = 0;
   function fit() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    r.setPixelRatio(Math.max(1, Math.min(most, Math.sqrt(9e6 / Math.max(1, w * h)))));
+    r.setPixelRatio(Math.max(1, Math.min(most, Math.sqrt(cap / Math.max(1, w * h)))));
     r.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
-  // Two seconds of slow frames and the picture is drawn a little coarser.
+  // Under a second of slow frames and the picture is drawn a little coarser.
   function pace(dt) {
     slow = dt > 0.024 ? slow + dt : Math.max(0, slow - dt * 2);
-    if (slow > 2 && most > 1.25) { most = Math.max(1.25, r.getPixelRatio() * 0.8); slow = 0; fit(); }
+    if (slow > 0.7 && most > 1) { most = Math.max(1, r.getPixelRatio() * 0.75); slow = 0; fit(); }
   }
   return { r, scene, camera, fit, pace };
 }

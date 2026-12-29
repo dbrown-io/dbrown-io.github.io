@@ -24,9 +24,22 @@
     // Show that the job was filled in for them (styles.css, .is-picked).
     picker.closest('.field').classList.remove('is-picked');
     void picker.offsetWidth;
+    advise();
     if (picker.value) picker.closest('.field').classList.add('is-picked');
   }
-  pick(location.search);
+  // What is worth saying depends on the job. With JS off it stays about dogs.
+  var hint = form.querySelector('#f-hint'), hints = {
+    dog: hint.textContent,
+    wash: 'Say what needs washing, how big it is, and if there is an outside tap.',
+    garden: 'Say what needs doing and roughly how big the garden is.',
+    tutoring: 'Say the subject, the year group, and what they are stuck on.',
+    printing: 'Say what you want made and roughly how big. A link or a picture on Instagram helps.',
+    pc: 'Say what computer it is and what it is doing, or not doing.',
+    work: 'Say what it is, when, and where.'
+  };
+  function advise() { hint.textContent = hints[picker.selectedOptions[0].getAttribute('data-job')] || 'Say what it is and when you need it.'; }
+  picker.addEventListener('change', advise);
+  advise(); pick(location.search);
   document.addEventListener('page:show', function (e) { pick(e.detail.url.search); });
   document.addEventListener('page:ready', function (e) { pick(e.detail.url.search); });
 
@@ -52,8 +65,19 @@
     status.scrollIntoView({ block: 'nearest' });
   }
 
+  // A field with only spaces in it counts as empty.
+  var must = form.querySelectorAll('input[required], textarea[required]');
+  Array.prototype.forEach.call(must, function (f) {
+    f.addEventListener('input', function () { f.setCustomValidity(''); });
+    f.addEventListener('blur', function () { if (f.value && !f.value.trim()) f.value = ''; });
+  });
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    for (var i = 0; i < must.length; i++) {
+      if (must[i].value.trim()) continue;
+      must[i].value = ''; must[i].reportValidity(); return;
+    }
 
     if (!endpoint) {
       say('This form is not connected yet, so nothing was sent. Your text is still here, so you can copy it into an Instagram message below.', 'warn');

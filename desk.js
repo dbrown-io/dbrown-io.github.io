@@ -324,11 +324,13 @@
     drag = null;
   }
 
+  function lift(c) { c.z = ++topZ; render(); }
   function flip(c) {
     var on = c.el.classList.toggle('is-flipped');
     c.el.classList.add('has-turned');
     c.back.setAttribute('aria-hidden', String(!on));
     c.key.setAttribute('aria-pressed', String(on));
+    lift(c);
   }
 
   /* ------------------------------------------------------------- frame */
@@ -397,7 +399,10 @@
     if (m === mode) return;
     mode = m;
     stage.dataset.mode = m;
-    if (m !== 'pile') cancel();
+    if (m === 'pile') return;
+    cancel();
+    // Sorted, every print is face up, ready to open.
+    cards.forEach(function (c) { if (c.el.classList.contains('is-flipped')) flip(c); });
   }
 
   function onScroll() {
@@ -455,6 +460,7 @@
 
   cards.forEach(function (c) {
     c.key.addEventListener('click', function () { flip(c); });
+    c.el.addEventListener('focusin', function () { lift(c); });
   });
   shuffleBtn.addEventListener('click', shuffle);
 

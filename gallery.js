@@ -60,6 +60,8 @@
 
   function open(i, trigger) {
     opener = trigger;
+    // A step of its own, so Back shuts the photo and stays on the page.
+    try { history.pushState({ y: Math.round(window.scrollY), photo: true }, ''); } catch (e) { /* framed */ }
     box.hidden = false;
     document.body.classList.add('lightbox-open');
     show(i);
@@ -67,11 +69,17 @@
   }
 
   function close() {
+    shut();
+    if (history.state && history.state.photo) history.back();
+  }
+  window.addEventListener('popstate', function () { if (!box.hidden) shut(); });
+
+  function shut() {
     box.hidden = true;
     document.body.classList.remove('lightbox-open');
     img.removeAttribute('src');
     status.textContent = '';
-    if (opener) opener.focus();
+    if (opener) opener.focus({ preventScroll: true });
     opener = null;
   }
 

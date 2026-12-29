@@ -22,7 +22,7 @@ const act = {
     // The lead jumps a little as the ball lands.
     lead.position.y = Math.abs(hit(0.8)) * 0.05 * (t > 0.8 ? 1 : 0); return t > 2;
   },
-  wash(o, t) { const k = out(t / 1.5), x = (1 - k) * -4.6; o.move.position.x = x; o.job.userData.wheels.forEach((w) => { w.rotation.z = -x / 0.27; }); o.job.rotation.z = S(1.05, 1.3, t) * (1 - S(1.3, 1.75, t)) * -0.05; return t > 1.8; },
+  wash(o, t) { const k = out(t / 1.1), x = (1 - k) * -1.3; o.move.position.x = x; o.job.userData.wheels.forEach((w) => { w.rotation.z = -x / 0.27; }); o.job.rotation.z = S(1.05, 1.3, t) * (1 - S(1.3, 1.75, t)) * -0.05; return t > 1.8; },
   tutoring(o, t) { const u = Math.min(1, t / 1.25); o.move.position.y = 4 * u * (1 - u) * 0.62 - 0.1; o.job.rotation.set(-u * Math.PI * 2, u * Math.PI * 2, 0); const land = t - 1.25; o.move.scale.y = land > 0 ? 1 - 0.13 * Math.exp(-7 * land) * Math.cos(16 * land) : 1; return t > 2; },
   // The top third unwinds, then is printed again, smoothly.
   printing(o, t) { const u = t < 0.9 ? 1 - S(0.1, 0.9, t) * 0.32 : 0.68 + Math.min(1, (t - 0.9) / 5) * 0.32; o.job.userData.run(u, 1 - S(0, 0.5, t) + S(5.9, 6.7, t)); return t > 6.8; },
@@ -30,17 +30,24 @@ const act = {
   pc(o, t) { const k = S(0.15, 0.75, t); o.job.position.y = 0.16 + (1 - k) * 0.95 - S(0.85, 0.98, t) * 0.22; o.slot.position.y = -0.42 - Math.sin(S(0.85, 1.25, t) * Math.PI) * 0.05; return t > 1.4; }
 };
 
-export function tiles(pics) {
+// rest, if given, is waited for between the heavy steps, so none of it lands in
+// the middle of a scroll.
+export async function tiles(pics, rest) {
   const hidden = document.createElement('canvas');
-  Object.defineProperty(hidden, 'clientWidth', { value: 500 }); Object.defineProperty(hidden, 'clientHeight', { value: 360 });
+  // Drawn no bigger than the widest card shows it: six of these can move at once.
+  const widest = Math.min(500, Math.ceil(Math.max(0, ...pics.map((i) => i.clientWidth)) * 1.12) || 400), sharp = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
+  Object.defineProperty(hidden, 'clientWidth', { value: widest }); Object.defineProperty(hidden, 'clientHeight', { value: Math.round(widest * 0.72) });
   const { r, scene, camera, fit } = studio(hidden, { fov: 24, fill: 0.5 });
   camera.position.z = 6.9; fit();
-  const all = pics.flatMap((img) => {
-    const c = document.createElement('canvas'); c.className = img.className; c.width = 1000; c.height = 720; c.setAttribute('aria-hidden', 'true');
+  const all = [];
+  let raf = 0, last = 0;
+  for (const img of pics) {
+    if (rest) await rest();
+    const c = document.createElement('canvas'); c.className = img.className; c.width = Math.round((img.clientWidth * 1.12 || widest) * sharp); c.height = Math.round(c.width * 0.72); c.setAttribute('aria-hidden', 'true');
     const names = img.dataset.toy.split(' '), set = { img, c, ctx: c.getContext('2d'), live: false, at: 0, list: [], seen: false };
-    return (set.list = names.map((k) => {
+    all.push(...(set.list = names.map((k) => {
     const m = mats(), o = { k, m, img, set, t: -1, x: 0, y: 0, gx: 0, gy: 0, a: names[0] === k ? 1 : 0, wait: 0 };
-    o.job = jobs[k](m); o.tint = bloom(k, m); o.warm = 0; o.rest = !!img.closest('.six') && matchMedia('(hover: hover)').matches; o.move = new T.Group(); o.root = new T.Group(); o.move.add(o.job); o.root.add(o.move); o.root.visible = false; scene.add(o.root);
+    o.job = jobs[k](m); if (k === 'garden') o.job.scale.multiplyScalar(1.16); o.tint = bloom(k, m); o.warm = 0; o.rest = !!img.closest('.six') && matchMedia('(hover: hover)').matches; o.move = new T.Group(); o.root = new T.Group(); o.move.add(o.job); o.root.add(o.move); o.root.visible = false; scene.add(o.root);
     if (k === 'pc') { o.slot = new T.Group(); o.slot.add(mesh(slab(2.86, 0.2, 0.3, 0.04, 0.02), m.matt)); for (const s of [-1, 1]) o.slot.add(mesh(slab(0.16, 0.42, 0.22, 0.04, 0.02), m.white, s * 1.38, 0.13)); o.move.add(o.slot); o.move.scale.setScalar(0.92); o.job.position.y = -0.06; o.slot.position.y = -0.42; }
     const tile = img.closest('.tile');
     tile.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const b = tile.getBoundingClientRect(); o.gx = (e.clientX - b.left) / b.width * 2 - 1; o.gy = (e.clientY - b.top) / b.height * 2 - 1; wake(); });
@@ -49,22 +56,23 @@ export function tiles(pics) {
     tile.addEventListener('focusin', () => { o.over = true; if (o.t < 0) o.t = 0; wake(); });
     tile.addEventListener('focusout', () => { o.over = false; wake(); });
     return o;
-    }));
-  });
-  let raf = 0, last = 0;
+    })));
+  }
+  // Every shader is ready before the first one is asked to move.
+  if (rest) { await rest(); all.forEach((o) => { o.root.visible = true; }); try { await r.compileAsync(scene, camera); } catch (e) { /* it is done on the first draw instead */ } all.forEach((o) => { o.root.visible = false; }); await rest(); all.forEach((o) => { o.root.visible = true; }); r.render(scene, camera); all.forEach((o) => { o.root.visible = false; }); }
   function draw(o) {
     const [a, b, c] = tilt[o.k]; o.root.rotation.set(a + o.y * 0.22, b + o.x * 0.5, c);
     o.root.visible = true; r.render(scene, camera); o.root.visible = false;
     const { ctx, c: view, img } = o.set;
-    ctx.globalAlpha = o.a; ctx.clearRect(0, 0, 1000, 720); ctx.drawImage(hidden, 0, 0, 1000, 720);
+    ctx.globalAlpha = o.a; ctx.clearRect(0, 0, view.width, view.height); ctx.drawImage(hidden, 0, 0, view.width, view.height);
     if (!o.set.live) { o.set.live = true; img.replaceWith(view); }
   }
   function frame(now) {
     raf = 0; const dt = Math.min(Math.max(0, now - last) / 1000, 0.05); last = now; let more = false;
     all.forEach((o) => {
-      if (o.set.list[o.set.at] !== o) return;
+      if (o.set.list[o.set.at] !== o || o.set.gone) return;
       // Its turn is over a moment after it has finished, unless it is pointed at.
-      if (o.set.list.length > 1 && o.set.seen && o.t < 0 && o.woke) {
+      if (o.set.list.length > 1 && !document.documentElement.classList.contains('still') && o.set.seen && o.t < 0 && o.woke) {
         if (!o.over) o.wait += dt;
         if (o.wait > 1.5) o.a = Math.max(0, o.a - dt / 0.3);
         if (o.a === 0) { o.wait = 0; o.warm = 0; o.set.at = (o.set.at + 1) % o.set.list.length; const n = o.set.list[o.set.at]; n.t = 0; n.a = 0; more = true; draw(o); return; }
@@ -84,8 +92,13 @@ export function tiles(pics) {
     if (more && !document.hidden) raf = requestAnimationFrame(frame);
   }
   function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
-  document.addEventListener('visibilitychange', wake);
+  document.addEventListener('visibilitychange', wake); document.addEventListener('motion', wake);
+  // One that is off screen holds its place until it is back.
+  const on = new IntersectionObserver((es) => { es.forEach((e) => { all.forEach((o) => { if (o.tile === e.target) o.set.gone = !e.isIntersecting; }); }); wake(); });
   const io = new IntersectionObserver((es) => es.forEach((e) => { const { set } = all.find((x) => x.tile === e.target), many = set.list.length > 1, o = set.list[set.at];
-    set.seen = e.isIntersecting; if (!e.isIntersecting) return; if (!many) io.unobserve(e.target); else if (o.woke) { wake(); return; } setTimeout(() => { if (o.t < 0) { o.t = 0; wake(); } }, 250); }), { threshold: 0.45 });
-  all.forEach((o) => { o.tile = o.img.closest('.tile'); if (!o.rest) io.observe(o.tile); });
+    set.seen = e.isIntersecting; if (!e.isIntersecting) return; if (!many) io.unobserve(e.target); else if (o.woke) { wake(); return; } 
+    // On Home it waits for the object from the headline to land in the card.
+    const li = o.tile.closest('.awaiting li:not(.in)'), start = () => setTimeout(() => { if (o.t < 0) { o.t = 0; wake(); } }, 250);
+    if (li) li.addEventListener('landed', start, { once: true }); else start(); }), { threshold: 0.45 });
+  all.forEach((o) => { o.tile = o.img.closest('.tile'); on.observe(o.tile); if (!o.rest) io.observe(o.tile); });
 }

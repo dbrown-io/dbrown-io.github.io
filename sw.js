@@ -33,7 +33,8 @@ async function page(req) {
 async function file(req) {
   const store = await caches.open(STORE), saved = !behind && await store.match(key(req.url));
   if (saved) return saved;
-  const r = await fetch(req);
+  // Asked for afresh: the browser's own copy may be from before an update.
+  const r = await fetch(req.url, { cache: 'no-cache' });
   if (good(r) && !behind) store.put(key(req.url), r.clone()).catch(() => {});
   return r;
 }

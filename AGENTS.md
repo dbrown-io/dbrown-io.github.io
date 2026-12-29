@@ -18,7 +18,7 @@ few small scripts, and a `3d/` folder of modules. GitHub Pages serves `main`.
 | File | Does |
 |---|---|
 | `bar.js` | the glass bar: a dark skin and a light one, each softly masked to what is behind it |
-| `site.js` | arrivals on scroll, the bend in the glass, colour coming into photos |
+| `site.js` | arrivals on scroll, the bend in the glass, colour coming into photos, the job cards, the pause button, the emojis |
 | `pages.js` | moving between pages without a reload, and the sliding highlight in the bar |
 | `sw.js` | keeps the site on the device: pages from the network first, files from the store first |
 | `contact.js` | the booking form |
@@ -79,12 +79,31 @@ The line under the headline on Home goes round the dog owners. Each links to the
 whole review on Services by its `id`. Keep the bits short and word for word.
 `3d/hero.js` has a field round it that the objects slide off.
 
+Home comes apart as it is scrolled. The hero is pinned while its words and objects
+fly out (`3d/hero.js`), the six job cards burst from behind David (`jobs()` in
+`site.js`), each object jumps into its own card, and the cards travel down into
+the row, which is where they really are. A phone has no ring: they go straight to
+the grid. Scrolling back up undoes it. The words are never crossed.
+
+The cursor on Home goes in rounds, every object once in a random order. It clicks
+or double clicks each and picks three up. A real press sends it away for a second.
+
+One pause button, bottom right, stops everything that moves by itself.
+
 Experience opens with a wall of everything, each linking to its own part. Add to
 the wall when something is added below it.
 
 A tile's `data-toy` can name several objects, and shows them in turn.
 
 On a phone four objects are on screen at a time and the other three take turns.
+
+## Speed
+
+Nothing heavy may land in a scroll. On Home the card pictures and the stand are
+set up while the page is idle (`rest()` in `3d/home.js`), and `pages.js` waits
+until things are calm to fetch other pages. Data saver and reduced motion get no
+3D at all, not even the files. Big photos are AVIF in a `<picture>` with WebP
+behind, so a rule for `> img` needs a `> picture > img` too.
 
 ## The booking form
 
@@ -112,6 +131,8 @@ The repo is public, so this covers every branch, not just the live site.
 All rights reserved, see `LICENSE`. three.js, Inter and the coxing photo keep
 their own. `robots.txt` turns away AI crawlers. The footer has the copyright
 line on every page; move the years on together.
+`images/emoji/` is Fluent Emoji by Microsoft, MIT, licence beside it. Apple devices
+show their own instead. Do not copy Apple's or WhatsApp's.
 
 ## Content that must stay real
 
@@ -123,11 +144,14 @@ Prices, grades, view counts and testimonials are real or absent.
 - No published rates: every ticket says "Quote first".
 - Replies are promised within two days. If that stops being true, change
   Services, Home, Experience and the success message in `contact.js` together.
-- Work experience is from July 2027, any kind. It is said in the card at the
-  bottom of Experience and nowhere on Home: David asked for that. Never give the exact term dates: they point to a school.
+- Work experience is from July 2027, any kind. It is said at the top and bottom of
+  Experience and in the last card on About, and nowhere on Home: David asked for
+  that. Never give the exact term dates: they point to a school.
 - Bonnie's review is a joke by the owner, and the card has to say so.
 - Owners' quotes are word for word and used with their permission. The dog's
   name only, never the owner's.
+- Dogs stay at David's house with a parent always there. His going to theirs is
+  "only if you're very close by". Never put a distance on it.
 - No dog photo shoots for hire. David stopped offering them.
 - Plain words. Short sentences. If it sounds like an advert, cut it.
 

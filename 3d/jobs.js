@@ -94,6 +94,7 @@ export const jobs = {
     const feed = add(all, new T.BufferGeometry(), m.white); feed.frustumCulled = false; feed.raycast = () => {};
     // u: how much is printed. park: 0 with the nozzle on the thread, 1 with the
     // head moved out of the way. off: the finished vase being taken away.
+    let fed = [9, 9];
     g.userData.run = (u, park = u < 1 ? 0 : 1, off = 0) => {
       thread.geometry.setDrawRange(0, Math.floor(u * SEG) * 48);
       wind(u);
@@ -102,7 +103,7 @@ export const jobs = {
       head.position.x = mix(tip.x, 0.46); bed.position.z = mix(0.17 - tip.z, 0.27); arm.position.y = mix(tip.y - 0.42, 0.33);
       made.scale.setScalar(Math.max(0.001, 1 - off)); made.position.y = off * 0.5; made.visible = off < 0.99;
       const x = head.position.x, y = arm.position.y + 0.27;
-      feed.geometry.dispose(); feed.geometry = tube([[x, y, 0.15], [x * 0.9, y + 0.3, 0.13], [x * 0.4 - 0.1, 1.3, 0.18], [-0.36, 1.63, 0.0], [-0.42, 1.6, -0.16]], 0.018, 40);
+      if (Math.hypot(x - fed[0], y - fed[1]) > 0.005) { fed = [x, y]; feed.geometry.dispose(); feed.geometry = tube([[x, y, 0.15], [x * 0.9, y + 0.3, 0.13], [x * 0.4 - 0.1, 1.3, 0.18], [-0.36, 1.63, 0.0], [-0.42, 1.6, -0.16]], 0.018, 40); }
       reel.rotation.z = -u * 5;
     };
     g.userData.run(1);

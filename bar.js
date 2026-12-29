@@ -108,7 +108,7 @@
     // Tiles are still arriving for a moment after a scroll stops.
     if (now < until) due = requestAnimationFrame(look);
   }
-  function soon() { until = performance.now() + 2000; if (!due) due = requestAnimationFrame(look); }
+  function soon() { until = performance.now() + 1100; if (!due) due = requestAnimationFrame(look); }
   function tone() {
     dark = [].filter.call(document.querySelectorAll('[data-dark], .tile.dark'), function (d) { return !d.closest('.leaving'); })
       .map(function (d) { return { el: d, c: parseFloat(getComputedStyle(d).borderTopLeftRadius) || 0 }; });

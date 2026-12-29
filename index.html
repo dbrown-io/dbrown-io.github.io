@@ -4,10 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>David Brown · odd jobs, design and tech near Richmond, UK</title>
-<link rel="modulepreload" href="3d/three.js">
-<link rel="modulepreload" href="3d/studio.js">
-<link rel="modulepreload" href="3d/jobs.js">
-<link rel="modulepreload" href="3d/hero.js">
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&navigator.connection.saveData))['three','studio','jobs','hero'].forEach(function(f){var l=document.createElement('link');l.rel='modulepreload';l.href='3d/'+f+'.js';document.head.append(l)})</script>
 <meta name="description" content="I walk dogs, wash cars, fix PCs and tidy gardens near Richmond, UK. I also design in SolidWorks, make videos and light shows.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="David Brown · odd jobs, design and tech near Richmond, UK">
@@ -20,7 +17,7 @@
 <meta name="twitter:image" content="https://dbrown-io.github.io/social-preview.png">
 <link rel="canonical" href="https://dbrown-io.github.io/">
 <meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="styles.css?v=52">
+<link rel="stylesheet" href="styles.css?v=54">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png">
 <link rel="shortcut icon" href="favicon.ico">
@@ -47,6 +44,7 @@
   </script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
 <header class="bar">
   <div class="dock glass">
@@ -61,21 +59,23 @@
   </div>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
+  <div class="stagebox" data-dark>
   <section class="toys dark" data-dark>
     <noscript><style>.toys .job-links{opacity:1!important;pointer-events:auto!important}.toys{background:#000 url(images/bw/toys-wide.webp) center/cover}@media(max-width:820px){.toys{background:var(--still)}.toys .toys-text{padding-block:var(--still-room)}}</style></noscript>
     <div class="toys-text">
       <h1>I fix things, build things and walk&nbsp;dogs</h1>
-      <p>David Brown, fifteen, near Richmond, UK. <span class="also">I also design in SolidWorks, make videos and do marketing.</span></p>
+      <p><span class="full">David Brown, fifteen, near Richmond, UK. I also design in SolidWorks, make videos and do marketing.</span><span class="short">David, 15, near Richmond. Also CAD and video.</span></p>
       <div class="actions">
         <a class="btn" href="#jobs">I need a job done</a>
         <a class="btn btn--glass" href="#work">See my work</a>
       </div>
       <div class="vouch" role="group" aria-label="What dog owners say">
-        <a class="on" href="services.html#ruby"><img src="images/pop/ruby-face.webp" width="400" height="400" alt=""><span>&ldquo;She loves being with you.&rdquo; <small>Ruby&rsquo;s owner</small></span></a>
-        <a href="services.html#jaffa"><img src="images/pop/jaffa-face.webp" width="400" height="400" alt=""><span>&ldquo;&hellip;refusing to go home&rdquo; <small>Jaffa&rsquo;s owner</small></span></a>
-        <a href="services.html#rocky"><img src="images/pop/rocky-face.webp" width="400" height="400" alt=""><span>&ldquo;&hellip;we are very grateful.&rdquo; <small>Rocky&rsquo;s owner</small></span></a>
-        <a href="services.html#bonnie"><img src="images/pop/bonnie-face.webp" width="400" height="400" alt=""><span>&ldquo;&hellip;5 star reviews&hellip;&rdquo; <small>Bonnie, jokingly</small></span></a>
+        <a class="on" href="services.html#ruby"><img src="images/pop/ruby-face-s.webp" width="192" height="192" alt=""><span>&ldquo;She loves being with you.&rdquo; <small>Ruby&rsquo;s owner</small></span></a>
+        <a href="services.html#jaffa"><img src="images/pop/jaffa-face-s.webp" width="192" height="192" alt=""><span>&ldquo;&hellip;refusing to go home&rdquo; <small>Jaffa&rsquo;s owner</small></span></a>
+        <a href="services.html#rocky"><img src="images/pop/rocky-face-s.webp" width="192" height="192" alt=""><span>&ldquo;&hellip;we are very grateful.&rdquo; <small>Rocky&rsquo;s owner</small></span></a>
+        <a href="services.html#zara"><img src="images/pop/zara-face-s.webp" width="192" height="192" alt=""><span>&ldquo;&hellip;the time of her life&rdquo; <small>Zara&rsquo;s owner</small></span></a>
+        <a href="services.html#bonnie"><img src="images/pop/bonnie-face-s.webp" width="192" height="192" alt=""><span>&ldquo;&hellip;5 star reviews&hellip;&rdquo; <small>Bonnie, jokingly</small></span></a>
       </div>
     </div>
     <span class="job-label glass" aria-hidden="true"></span>
@@ -89,26 +89,27 @@
       <a data-job="photography" href="photography.html">My photos</a>
     </nav>
   </section>
+  </div>
 
-  <section class="hero dark dogs" id="jobs" data-dark>
-    <img src="images/pop/david-2655.webp" srcset="images/pop/david-2655.webp 2655w, images/pop/david-1960.webp 1960w, images/pop/david-1200.webp 1200w" sizes="(max-width: 820px) 190vw, 980px" width="2655" height="1560" alt="David Brown" loading="lazy" decoding="async">
-    <div class="hero-text">
+  <section class="crew dark" id="jobs" data-dark>
+    <div class="crew-text">
       <h2>Need a hand?</h2>
-      <p>I do the jobs you keep putting off. Dogs, driveways, gardens, slow laptops. You get a price before I start.</p>
-      <div class="actions">
-        <a class="btn" href="services.html#book">Tell me about the job</a>
-      </div>
+      <p>I do the jobs you keep putting off. Pick one, and you get a price before I start.</p>
+      <div class="actions"><a class="btn" href="services.html#book">Tell me about the job</a></div>
+    </div>
+    <div class="crew-ring">
+      <img class="me" src="images/pop/david-1200.webp" srcset="images/pop/david-1960.webp 1960w, images/pop/david-1200.webp 1200w" sizes="(max-width: 820px) 100vw, 900px" width="1200" height="705" alt="David Brown" loading="lazy" decoding="async">
     </div>
   </section>
 
   <section class="wrap jobs-list" aria-label="Jobs I do">
     <ul class="six">
-      <li><a class="tile rise" href="services.html?job=dog#book"><img class="toy" data-toy="dog" src="images/bw/toy-dog.webp" width="500" height="360" loading="lazy" decoding="async" alt=""><h3>Dog sitting &amp; walking</h3></a></li>
-      <li><a class="tile rise" href="services.html?job=wash#book"><img class="toy" data-toy="wash" src="images/bw/toy-wash.webp" width="500" height="360" loading="lazy" decoding="async" alt=""><h3>Pressure &amp; car washing</h3></a></li>
-      <li><a class="tile rise" href="services.html?job=garden#book"><img class="toy" data-toy="garden" src="images/bw/toy-garden.webp" width="500" height="360" loading="lazy" decoding="async" alt=""><h3>Garden &amp; outdoor jobs</h3></a></li>
-      <li><a class="tile rise" href="services.html?job=pc#book"><img class="toy" data-toy="pc" src="images/bw/toy-pc.webp" width="500" height="360" loading="lazy" decoding="async" alt=""><h3>PC repair &amp; upgrades</h3></a></li>
-      <li><a class="tile rise" href="services.html?job=tutoring#book"><img class="toy" data-toy="tutoring" src="images/bw/toy-tutoring.webp" width="500" height="360" loading="lazy" decoding="async" alt=""><h3>Tutoring</h3></a></li>
-      <li><a class="tile rise" href="services.html?job=printing#book"><img class="toy" data-toy="printing" src="images/bw/toy-printing.webp" width="500" height="360" loading="lazy" decoding="async" alt=""><h3>3D printing</h3><small>From late January</small></a></li>
+      <li><a class="tile" href="services.html?job=dog#book"><img class="toy" data-toy="dog" src="images/bw/toy-dog.webp" width="500" height="360" loading="lazy" decoding="async" alt=""><h3>Dog sitting &amp; walking</h3></a></li>
+      <li><a class="tile" href="services.html?job=wash#book"><img class="toy" data-toy="wash" src="images/bw/toy-wash.webp" width="500" height="360" loading="lazy" decoding="async" alt=""><h3>Pressure &amp; car washing</h3></a></li>
+      <li><a class="tile" href="services.html?job=garden#book"><img class="toy" data-toy="garden" src="images/bw/toy-garden.webp" width="500" height="360" loading="lazy" decoding="async" alt=""><h3>Garden &amp; outdoor jobs</h3></a></li>
+      <li><a class="tile" href="services.html?job=pc#book"><img class="toy" data-toy="pc" src="images/bw/toy-pc.webp" width="500" height="360" loading="lazy" decoding="async" alt=""><h3>PC repair &amp; upgrades</h3></a></li>
+      <li><a class="tile" href="services.html?job=tutoring#book"><img class="toy" data-toy="tutoring" src="images/bw/toy-tutoring.webp" width="500" height="360" loading="lazy" decoding="async" alt=""><h3>Tutoring</h3></a></li>
+      <li><a class="tile" href="services.html?job=printing#book"><img class="toy" data-toy="printing" src="images/bw/toy-printing.webp" width="500" height="360" loading="lazy" decoding="async" alt=""><h3>3D printing</h3><small>From late January</small></a></li>
     </ul>
     <ol class="how rise">
       <li><b>You tell me the job.</b> What it is and roughly when.</li>
@@ -117,10 +118,10 @@
     </ol>
     <div class="said" id="said">
       <h3>What dog owners say</h3>
-      <figure class="tile lead rise"><img src="images/pop/jaffa-leila.webp" width="1000" height="750" loading="lazy" decoding="async" alt="Jaffa, a young beagle, and Leila lying side by side on a rug"><div><blockquote>Jaffa was refusing to go home last night 🫣 he was trying to return back to yours 😁 I am extremely grateful that he has another loving home 🙏</blockquote><figcaption>Jaffa&rsquo;s owner. Jaffa is in front, with my dog Leila behind.</figcaption></div></figure>
-      <figure class="tile rise"><blockquote>Thank you for taking such good care of her. She loves being with you.</blockquote><figcaption class="face"><img src="images/pop/ruby-face.webp" width="400" height="400" loading="lazy" decoding="async" alt="Ruby, a scruffy sandy terrier, mid-run">Ruby&rsquo;s owner</figcaption></figure>
-      <figure class="tile rise"><blockquote>You and your family look after him very well and we are very grateful.</blockquote><figcaption class="face"><img src="images/pop/rocky-face.webp" width="400" height="400" loading="lazy" decoding="async" alt="Rocky, a beagle, fast asleep">Rocky&rsquo;s owner</figcaption></figure>
-      <figure class="tile joke rise"><div><p>And a review from the dog herself</p><blockquote>Bonnie has left several 5 star reviews for David on WoofAdvisor. She particularly recommends the &lsquo;remarkably thorough head rubs&rsquo;.</blockquote></div><figcaption class="face"><img src="images/pop/bonnie-face.webp" width="400" height="400" loading="lazy" decoding="async" alt="Bonnie, a wiry grey terrier"><span>Written by Bonnie&rsquo;s owner, as a joke. Bonnie can&rsquo;t type.</span></figcaption></figure>
+      <figure class="tile lead rise"><picture><source type="image/avif" srcset="images/pop/jaffa-leila.avif"><img src="images/pop/jaffa-leila.webp" width="1000" height="750" loading="lazy" decoding="async" alt="Jaffa, a young beagle, and Leila lying side by side on a rug"></picture><div><blockquote>Jaffa was refusing to go home last night 🫣 he was trying to return back to yours 😁 I am extremely grateful that he has another loving home 🙏</blockquote><figcaption>Jaffa&rsquo;s owner. Jaffa is in front, with my dog Leila behind.</figcaption></div></figure>
+      <figure class="tile rise"><blockquote>Thank you for taking such good care of her. She loves being with you.</blockquote><figcaption class="face"><img src="images/pop/ruby-face-s.webp" width="192" height="192" loading="lazy" decoding="async" alt="Ruby, a scruffy sandy terrier, mid-run">Ruby&rsquo;s owner</figcaption></figure>
+      <figure class="tile rise"><blockquote>You and your family look after him very well and we are very grateful.</blockquote><figcaption class="face"><img src="images/pop/rocky-face-s.webp" width="192" height="192" loading="lazy" decoding="async" alt="Rocky, a beagle, fast asleep">Rocky&rsquo;s owner</figcaption></figure>
+      <figure class="tile joke rise"><div><p>And a review from the dog herself</p><blockquote>Bonnie has left several 5 star reviews for David on WoofAdvisor. She particularly recommends the &lsquo;remarkably thorough head rubs&rsquo;.</blockquote></div><figcaption class="face"><img src="images/pop/bonnie-face-s.webp" width="192" height="192" loading="lazy" decoding="async" alt="Bonnie, a wiry grey terrier"><span>Written by Bonnie&rsquo;s owner, as a joke. Bonnie can&rsquo;t type.</span></figcaption></figure>
     </div>
     <div class="trust tile rise">
       <h3>What you can count on</h3>
@@ -129,7 +130,7 @@
         <li>Dog jobs can start with a walk you come on.</li>
         <li>I can put you in touch with someone who has booked me.</li>
       </ul>
-      <a class="link" href="services.html">How it all works</a>
+      <div class="actions"><a class="btn" href="services.html#book">Tell me about the job</a><a class="btn quiet" href="services.html">How it all works</a></div>
     </div>
   </section>
 
@@ -155,7 +156,7 @@
       </a>
     </div>
     <article class="tile build rise">
-      <div class="turntable stage"><canvas aria-hidden="true"></canvas><img class="rig" src="images/bw/rig.webp" width="1000" height="933" loading="lazy" decoding="async" alt="A shut laptop on its edge in two brackets, with a fan, a network switch and a charger"><span class="hint" aria-hidden="true">Drag to turn</span></div>
+      <div class="turntable stage"><canvas aria-hidden="true"></canvas><picture><source type="image/avif" srcset="images/bw/rig.avif"><img class="rig" src="images/bw/rig.webp" width="1000" height="933" loading="lazy" decoding="async" alt="A shut laptop on its edge in two brackets, with a fan, a network switch and a charger"></picture><span class="hint" aria-hidden="true">Drag to turn</span></div>
       <div><span class="kicker">3D design</span>
       <h3>A stand that turns an old MacBook into a home server</h3>
       <p>I drew both brackets in SolidWorks, one with a mount for a 12cm fan. The stand is designed, the server isn&rsquo;t built yet.</p>
@@ -182,7 +183,7 @@
   </section>
 
   <section class="contact dark" data-dark>
-    <img class="day" src="images/pop/leila-day-1067.webp" srcset="images/pop/leila-day-1067.webp 1067w, images/pop/leila-day-600.webp 600w" sizes="(max-width: 820px) 100vw, 560px" width="1067" height="1600" style="object-position:50% 30%" alt="" loading="lazy" decoding="async">
+    <picture><source type="image/avif" srcset="images/pop/leila-day-600.avif 600w, images/pop/leila-day-900.avif 900w, images/pop/leila-day-1067.avif 1067w" sizes="(max-width: 820px) 100vw, 560px"><img class="day" src="images/pop/leila-day-1067.webp" srcset="images/pop/leila-day-1067.webp 1067w, images/pop/leila-day-600.webp 600w" sizes="(max-width: 820px) 100vw, 560px" width="1067" height="1600" style="object-position:50% 30%" alt="" loading="lazy" decoding="async"></picture>
     <div class="hero-text rise">
       <h2>Want to book something?</h2>
       <p>Tell me what you need and roughly when. I&rsquo;ll reply within two days with a price and a time. You pay when it&rsquo;s done.</p>
@@ -196,9 +197,9 @@
 
 <footer class="dark" data-dark>Copyright David Brown 2026-27</footer>
 
-<script src="site.js?v=52" defer></script>
-<script src="pages.js?v=52" defer></script>
-<script src="bar.js?v=52" defer></script>
-<script type="module" src="3d/home.js?v=52"></script>
+<script src="site.js?v=54" defer></script>
+<script src="pages.js?v=54" defer></script>
+<script src="bar.js?v=54" defer></script>
+<script type="module" src="3d/home.js?v=54"></script>
 </body>
 </html>

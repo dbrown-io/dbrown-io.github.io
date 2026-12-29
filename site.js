@@ -34,7 +34,10 @@
   var step = function (now) { place(); shade(); on = now < until; if (on) requestAnimationFrame(step); };
   var follow = function () { until = performance.now() + 250; place(); if (!on) { on = true; requestAnimationFrame(step); } };
   ['scroll', 'resize'].forEach(function (e) { addEventListener(e, follow, { passive: true }); });
-  document.addEventListener('page:ready', follow); document.addEventListener('page:show', follow);
+  document.addEventListener('page:ready', follow);
+  // A page that has just come in is still settling, so look again once it has.
+  document.addEventListener('page:show', function () { follow(); [500, 1100].forEach(function (t) { setTimeout(follow, t); }); });
+  if (window.ResizeObserver) new ResizeObserver(follow).observe(document.body);
   follow();
 
   /* ------------------------------------------------ arrivals on scroll */
@@ -43,11 +46,11 @@
       var k = 0;
       es.forEach(function (e) {
         if (!e.isIntersecting) { if (e.boundingClientRect.top > 0) e.target.classList.add('wait'); return; }
-        e.target.style.setProperty('--d', k++ * 0.08 + 's');
+        e.target.style.setProperty('--d', k++ * 0.04 + 's');
         e.target.classList.remove('wait');
         io.unobserve(e.target);
       });
-    }, { rootMargin: '0px 0px -9% 0px' });
+    }, { rootMargin: '0px 0px 4% 0px' });
     all('.rise').forEach(function (el) { io.observe(el); });
     // The colour in a photo comes up once the photo is properly on screen.
     var hue = new IntersectionObserver(function (es) {
@@ -61,17 +64,194 @@
     document.addEventListener('touchstart', function () {}, { passive: true });
   }
 
+  /* ------------------------------------------------ the emojis in the reviews */
+  // An iPhone, iPad or Mac shows its own. Everywhere else these stand in, so they
+  // look the same, and an older Windows, which has no peeking face, gets one.
+  // Fluent Emoji by Microsoft, MIT, licence beside them.
+  var EMOJI = {
+    '\uD83D\uDE01': 'images/emoji/1f601.webp', '\uD83D\uDE0D': 'images/emoji/1f60d.webp',
+    '\uD83D\uDE4F': 'images/emoji/1f64f.webp', '\uD83E\uDEE3': 'images/emoji/1fae3.webp'
+  };
+  function emojis() {
+    if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) return;
+    all('main blockquote').forEach(function (q) {
+      var h = q.innerHTML, was = h;
+      Object.keys(EMOJI).forEach(function (k) { h = h.split(k).join('<img class="emoji" src="' + EMOJI[k] + '" width="96" height="96" alt="' + k + '">'); });
+      if (h !== was) q.innerHTML = h;
+    });
+  }
+  emojis(); document.addEventListener('page:show', function (e) { if (e.detail.fresh) emojis(); });
+
+  /* ------------------------------------------------ the bundles */
+  // A group of tiles waits as one messy pile and bounces out to its places
+  // when it is properly on screen. It is tied up again only once it is back
+  // below the screen, so nothing moves away while it is being read.
+  function bundle() {
+    [ ['.records', '.records > *'], ['.posts.duo', '.posts.duo > li']].forEach(function (q) {
+      var g = document.querySelector('main ' + q[0]);
+      if (!g || g.classList.contains('pack')) return;
+      var kids = all('main ' + q[1]), tied = false;
+      var tie = function () {
+        if (tied || root.classList.contains('still')) return;
+        var G = g.getBoundingClientRect(), lean = [-7, 5, -3, 8, -5, 3];
+        kids.forEach(function (k, i) {
+          var b = k.getBoundingClientRect();
+          k.style.setProperty('--bx', Math.round(G.left + G.width / 2 - b.left - b.width / 2 + (i % 3 - 1) * 9) + 'px');
+          k.style.setProperty('--by', Math.round(G.top + G.height / 2 - b.top - b.height / 2 + (i % 2 ? 7 : -7)) + 'px');
+          k.style.setProperty('--br', lean[i % 6] + 'deg');
+          k.style.setProperty('--n', i);
+        });
+        tied = true; g.classList.add('tied'); g.dispatchEvent(new Event('tied'));
+      };
+      var free = function () { if (!tied) return; tied = false; g.classList.remove('tied'); g.dispatchEvent(new Event('burst')); };
+      var look = function () {
+        if (!g.isConnected) return;
+        var b = g.getBoundingClientRect();
+        if (!b.width) return;
+        if (b.top > innerHeight + 60) tie();
+        else if (tied && (b.top + Math.min(b.height / 2, innerHeight * 0.3) < innerHeight * 0.8 || root.classList.contains('still'))) free();
+      };
+      g.classList.add('pack');
+      kids.forEach(function (k) { (k.matches('.rise') ? [k] : [].slice.call(k.querySelectorAll('.rise'))).forEach(function (r) { io.unobserve(r); r.classList.remove('rise', 'wait'); }); });
+      g.addEventListener('focusin', free);
+      addEventListener('scroll', look, { passive: true });
+      addEventListener('resize', function () { if (tied) { tied = false; g.classList.remove('tied'); look(); } });
+      look();
+    });
+  }
+
+  /* ------------------------------------------------ the six jobs */
+  // They wait behind David, burst out into a ring round him, and as the page
+  // moves on each one travels down and reshapes into its place in the row.
+  // The row is where they really are: the ring is only drawn. On a phone there
+  // is no room for a ring, so they go straight from behind him to the row.
+  function jobs() {
+    var c = document.querySelector('main .crew'), u = document.querySelector('main .jobs-list .six');
+    if (!c || !u || c.classList.contains('staged')) return;
+    var ring = c.querySelector('.crew-ring'), me = c.querySelector('.me'), lis = [].slice.call(u.children);
+    var A = [], B = [], drop = 0, m = 1, wide = false, tied = false, raf = 0, last = 0;
+    var mix = function (a, b, k) { return a + (b - a) * k; }, soft = function (k) { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
+    lis.forEach(function (li) { var t = li.firstElementChild; if (io) io.unobserve(t); t.classList.remove('rise', 'wait'); });
+    c.classList.add('staged'); u.classList.add('pack');
+    function parts(li) { return [li.querySelector('.toy'), li.querySelector('h3'), li.querySelector('small')]; }
+    function measure() {
+      if (!u.isConnected || !u.offsetWidth) return;
+      wide = innerWidth > 820;
+      var was = u.classList.contains('tied'); u.classList.remove('tied', 'loose'); u.classList.add('flat');
+      lis.forEach(function (li) { [li.firstElementChild].concat(parts(li)).forEach(function (e) { if (e) e.removeAttribute('style'); }); });
+      var R = ring.getBoundingClientRect(), M = me.getBoundingClientRect();
+      drop = u.getBoundingClientRect().top - R.top;
+      lis.forEach(function (li, i) {
+        var t = li.firstElementChild, b = t.getBoundingClientRect();
+        var P = parts(li).map(function (e) { if (!e) return null; var q = e.getBoundingClientRect(); return { x: q.left - b.left, y: q.top - b.top, w: q.width, h: q.height }; });
+        B[i] = { x: 0, y: 0, w: b.width, h: b.height, P: P };
+        if (wide) {
+          var w = (R.width * 0.64 - 56) / 2, h = (R.height - 28) / 3, flat = w > 300, tw = flat ? Math.min(w * 0.46, h * 1.2) : Math.min(w - 36, h * 0.72), th = tw * 0.72;
+          var text = P[1].h + (P[2] ? P[2].h + 5 : 0), x = flat ? w * 0.46 + 26 : 18, y = flat ? (h - text) / 2 : h - text - 14;
+          A[i] = { x: (i % 2 ? R.right - w : R.left) - b.left, y: R.top + Math.floor(i / 2) * (h + 14) - b.top, w: w, h: h, P: [
+            { x: flat ? 12 + (w * 0.46 - tw) / 2 : (w - tw) / 2, y: flat ? (h - th) / 2 : 10, w: tw }, { x: x, y: y, w: P[1].w }, P[2] && { x: x, y: y + P[1].h + 5, w: P[2].w }] };
+        } else A[i] = B[i];
+        var a = A[i], cx = a.x + a.w / 2, cy = a.y + a.h / 2, s = li.style;
+        s.transformOrigin = cx + 'px ' + cy + 'px';
+        s.setProperty('--bx', Math.round(M.left + M.width / 2 - b.left - cx + (i % 3 - 1) * 9) + 'px');
+        s.setProperty('--by', Math.round(M.top + M.height / 2 - b.top - cy + (i % 2 ? 7 : -7)) + 'px');
+        s.setProperty('--br', [-7, 5, -3, 8, -5, 3][i] + 'deg'); s.setProperty('--n', i);
+        s.height = b.height + 'px';
+      });
+      u.classList.remove('flat'); if (was) u.classList.add('tied');
+      m = goal(); draw();
+    }
+    // 0 is the ring, 1 is the row, and it follows the scroll in between.
+    function goal() {
+      if (!wide) return 1;
+      var from = Math.max(110, (innerHeight - ring.offsetHeight) / 2), to = innerHeight * 0.5 - drop;
+      return Math.min(1, Math.max(0, (from - ring.getBoundingClientRect().top) / Math.max(200, from - to)));
+    }
+    function draw() {
+      if (!B.length) return;
+      var still = m === 1;
+      u.classList.toggle('loose', !still);
+      lis.forEach(function (li, i) {
+        var t = li.firstElementChild, P = parts(li);
+        if (still) { [t].concat(P).forEach(function (e) { if (e) e.removeAttribute('style'); }); return; }
+        var k = soft(m * 1.25 - i * 0.05), a = A[i], b = B[i], s = t.style;
+        s.width = mix(a.w, b.w, k) + 'px'; s.height = mix(a.h, b.h, k) + 'px';
+        s.translate = mix(a.x, b.x, k) + 'px ' + mix(a.y, b.y, k) + 'px';
+        s.rotate = Math.sin(Math.PI * k) * (i % 2 ? 5 : -5) + 'deg';
+        P.forEach(function (e, n) {
+          if (!e) return;
+          var p = a.P[n], q = b.P[n];
+          e.style.width = mix(p.w, q.w, k) + 'px';
+          e.style.translate = mix(p.x, q.x, k) + 'px ' + mix(p.y, q.y, k) + 'px';
+        });
+      });
+    }
+    function step(now) {
+      raf = 0;
+      var g = goal(), dt = Math.min(50, now - last) / 1000; last = now;
+      m = Math.abs(g - m) < 0.002 ? g : g + (m - g) * Math.exp(-16 * dt);
+      draw();
+      if (m !== g) raf = requestAnimationFrame(step);
+    }
+    function look() {
+      if (!u.isConnected || !u.offsetWidth) return;
+      var b = ring.getBoundingClientRect(), stop = root.classList.contains('still');
+      if (!tied && !stop && b.top > innerHeight + 60) { tied = true; u.classList.add('tied'); u.dispatchEvent(new Event('tied')); }
+      else if (tied && (stop || b.top + Math.min(b.height / 2, innerHeight * 0.3) < innerHeight * (wide ? 0.98 : 0.6))) free();
+      if (!raf && goal() !== m) { last = performance.now(); raf = requestAnimationFrame(step); }
+    }
+    function free() { if (!tied) return; tied = false; u.classList.remove('tied'); u.dispatchEvent(new Event('burst')); }
+    u.addEventListener('focusin', free);
+    addEventListener('scroll', look, { passive: true });
+    addEventListener('resize', function () { measure(); look(); });
+    // tiles.js swaps each picture for a live one, which needs placing too.
+    new MutationObserver(draw).observe(u, { childList: true, subtree: true });
+    document.addEventListener('page:show', function () { measure(); look(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); look(); });
+    measure(); look();
+  }
+  if (!reduced) { bundle(); jobs(); document.addEventListener('page:show', function () { bundle(); jobs(); }); }
+
+  // The stage lamps only swing while they can be seen.
+  if (!reduced && window.IntersectionObserver) {
+    var lamps = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('away', !e.isIntersecting); }); });
+    var hang = function () { all('main .beams').forEach(function (b) { lamps.observe(b); }); };
+    hang(); document.addEventListener('page:show', hang);
+  }
+
   /* ------------------------------------------------ one owner at a time */
   // The line under the headline goes round the owners. It waits while it is
   // pointed at or focused, off screen, or if less movement is asked for. Each
   // one opens the whole review on Services, which lights up on arrival.
   if (!reduced) setInterval(function () {
     var v = document.querySelector('main .vouch'), b = v && v.getBoundingClientRect();
-    if (!v || document.hidden || b.bottom < 0 || b.top > innerHeight || v.matches(':hover') && matchMedia('(hover: hover)').matches || v.contains(document.activeElement)) return;
+    if (!v || document.hidden || root.classList.contains('still') || b.bottom < 0 || b.top > innerHeight || v.matches(':hover') && matchMedia('(hover: hover)').matches || v.contains(document.activeElement)) return;
     var a = v.querySelector('.on'), n = a.nextElementSibling || v.firstElementChild;
     n.classList.add('next'); void n.offsetWidth; n.classList.remove('next');
     a.classList.remove('on'); n.classList.add('on');
   }, 4500);
+  // One button stops all of it, on every page, until it is pressed again.
+  function hold(on) {
+    root.classList.toggle('still', on);
+    all('.pause').forEach(function (p) { p.hidden = !document.querySelector('main .toys, main [data-toy], main .turntable, main .lab'); p.setAttribute('aria-pressed', on); });
+    document.dispatchEvent(new Event('motion'));
+  }
+  if (!reduced) {
+    // It is made here, since there is nothing to stop without scripts. It stays
+    // in its corner on every page that has something moving by itself.
+    var stop = document.createElement('button');
+    stop.className = 'pause'; stop.type = 'button'; stop.hidden = true;
+    stop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M8.5 6v12M15.5 6v12"/><path class="play" d="M8 5.5v13l11-6.5z"/></svg><span class="sr-only">Pause the movement</span>';
+    document.body.append(stop);
+    var kept = function () { try { return sessionStorage.getItem('still') === '1'; } catch (e) { return root.classList.contains('still'); } };
+    hold(kept());
+    document.addEventListener('page:show', function () { hold(root.classList.contains('still')); });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('.pause')) return;
+      var on = !root.classList.contains('still'); hold(on);
+      try { sessionStorage.setItem('still', on ? '1' : ''); } catch (x) { /* private */ }
+    });
+  }
   function light() {
     var f = location.hash && document.getElementById(location.hash.slice(1));
     if (!f || !f.matches('.said figure')) return;
