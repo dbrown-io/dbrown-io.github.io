@@ -1,8 +1,9 @@
-// Moving between pages without a reload. The other pages are fetched while this
-// one is being read, a press swaps what is under the bar with a short cross
+// Moving between pages without a reload. The other pages are fetched once this
+// one is complete, a press swaps what is under the bar with a short cross
 // fade, and pages already visited are kept as they were left. If any of it
 // fails the link simply loads the page.
 (function () {
+  var version = (document.currentScript.src.match(/v=(\d+)/) || [])[1];
   var dock = document.querySelector('.bar .dock'), tabs = document.querySelector('.bar .tabs');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   var saving = navigator.connection && navigator.connection.saveData;
@@ -145,18 +146,42 @@
   }
   function grab(l) { get(file(l)).catch(function () {}); }
   links.forEach(function (l) { l.addEventListener('pointerenter', function () { grab(l); }); });
+  /* ------------------------------------------------- what loads, in order */
+  // This page first and all of it, animations too. Then Home, then the other
+  // pages one at a time, then the full-size photos. sw.js keeps each lot.
+  var store = !saving && navigator.serviceWorker && /(^|\.)github\.io$|^localhost$/.test(location.hostname) && version;
+  if (store) navigator.serviceWorker.register('sw.js?v=' + version).catch(function () { store = false; });
+  if (performance.setResourceTimingBufferSize) performance.setResourceTimingBufferSize(600);
+  function keep(more, done) {
+    if (!store) return;
+    var all = [location.origin + location.pathname].concat(performance.getEntriesByType('resource').map(function (e) { return e.name; }), more || []);
+    all = all.filter(function (u, i) { return u.indexOf(location.origin + '/') === 0 && all.indexOf(u) === i; });
+    navigator.serviceWorker.ready.then(function (r) { if (r.active) r.active.postMessage({ files: all, done: done }); });
+  }
+  function pictures(root) {
+    return Promise.all([].map.call(root.querySelectorAll('img'), function (i) {
+      if (i.loading === 'lazy') { i.fetchPriority = 'low'; i.loading = 'eager'; }
+      return i.complete ? 0 : new Promise(function (ok) { i.addEventListener('load', ok, { once: true }); i.addEventListener('error', ok, { once: true }); setTimeout(ok, 20000); });
+    }));
+  }
+  function moving() {
+    if (reduced.matches || !document.querySelector('main [data-toy], main .turntable, main .toys')) return 0;
+    return Promise.all(['hero', 'tiles', 'homelab', 'brackets'].map(function (f) { return import('./3d/' + f + '.js').catch(function () {}); }));
+  }
   if (!saving) {
-    // The words of the other pages straight away. Then the rest of this page's
-    // pictures as soon as the ones on screen are in.
-    links.map(file).forEach(function (f) { if (f !== here) get(f).catch(function () {}); });
-    var rest = function () {
-      [].forEach.call(document.querySelectorAll('main img[loading="lazy"]'), function (i) { i.fetchPriority = 'low'; i.loading = 'eager'; });
-      // The full-size photos, once everything else is done, so they open at once.
-      if (here === 'photography.html') (window.requestIdleCallback || setTimeout)(big);
+    var start = function () {
+      var order = ['index.html'].concat(links.map(file)).filter(function (f, i, l) { return f !== here && l.indexOf(f) === i; });
+      Promise.all([pictures(document.querySelector('main')), moving()]).then(function () {
+        keep();
+        return order.reduce(function (before, f) {
+          return before.then(function () { return get(f); }).then(function (p) { return pictures(p.main).then(function () { keep(p.scripts.map(function (x) { return new URL(x.src, location).href; })); }); }).catch(function () {});
+        }, Promise.resolve());
+      }).then(function () {
+        var p = kept['photography.html'], big = p ? [].map.call(p.main.querySelectorAll('a.photo'), function (a) { return a.href; }) : [];
+        if (store) keep(big, true); else if (here === 'photography.html') big.forEach(function (u) { var i = new Image(); i.fetchPriority = 'low'; i.src = u; });
+      });
     };
-    var big = function () { [].forEach.call(document.querySelectorAll('main a.photo'), function (a) { var i = new Image(); i.fetchPriority = 'low'; i.src = a.href; }); };
-    document.addEventListener('page:show', function (e) { if (e.detail.fresh && here === 'photography.html') setTimeout(big, 600); });
-    if (document.readyState === 'complete') rest(); else window.addEventListener('load', rest);
+    if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
   }
 
   function run(list) {

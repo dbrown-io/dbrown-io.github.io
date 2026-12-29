@@ -8,8 +8,9 @@ few small scripts, and a `3d/` folder of modules. GitHub Pages serves `main`.
 
 - `index.html`, `about.html`, `experience.html`, `services.html`,
   `photography.html`, `404.html`. The bar at the top is the same in each.
-- Bump the `?v=N` query on every page when a script or the stylesheet changes,
-  or browsers keep the old file.
+- Bump the `?v=N` query on every page when any file changes, pictures and `3d/`
+  included. It is also the version of `sw.js`'s store: without a bump, anyone
+  who has been before keeps the old file.
 - `services.html` has the only booking form. Everything else links to
   `services.html#book`. `?job=<key>` picks the job, where the key is an
   option's `data-job`. Keep a ticket's key and its option's in step.
@@ -19,6 +20,7 @@ few small scripts, and a `3d/` folder of modules. GitHub Pages serves `main`.
 | `bar.js` | the glass bar: a dark skin and a light one, each softly masked to what is behind it |
 | `site.js` | arrivals on scroll, the bend in the glass, colour coming into photos |
 | `pages.js` | moving between pages without a reload, and the sliding highlight in the bar |
+| `sw.js` | keeps the site on the device: pages from the network first, files from the store first |
 | `contact.js` | the booking form |
 | `desk.js`, `gallery.js` | Photography only: the pile of prints, the full-size viewer |
 | `3d/home.js` | loads only the 3D a page needs |
@@ -57,8 +59,9 @@ The bar's highlight has no bounce on purpose. It is a second, inverted copy of
 the bar seen through a pill whose two edges are separate, critically damped
 springs. It can also be dragged along.
 
-`pages.js` fetches the other pages while one is being read and keeps visited
-ones as they were left. It sends `page:show` (with `fresh`) and `page:ready` on
+`pages.js` loads the open page in full first, animations too, then Home, the
+other pages one at a time, and last the full-size photos. Data saver gets none
+of that. It keeps visited pages as they were left. It sends `page:show` (with `fresh`) and `page:ready` on
 `document`; a script that sets up something on a page listens for those.
 
 Safari on an iPhone draws nothing pinned behind the clock or the address bar,
