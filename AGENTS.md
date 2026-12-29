@@ -42,6 +42,8 @@ everything else in it is grey. The colours are slightly muted. An object in the
 3D scenes is grey until it is pointed at. Not everything needs a splash: David
 asked for calm. The Photography gallery is the exception and is in full colour.
 
+- `images/gallery/` is what Photography shows: `-print` is the 3:4 print, the
+  other is full size. The skies in the city ones are calmed from the originals.
 - `images/bw/` is grey, `images/pop/` has the one colour, `images/` holds the
   colour originals. Keep originals.
 - Photos sit whole in a frame with rounded corners. No fading to black.
@@ -70,6 +72,15 @@ only the page. So the blur behind the bars is two strips in the page there
 space behind the clock takes the colour of `html` and `body` together, so `body`
 is clear, `main` holds the page's own colour, and `site.js` turns `html` white
 (`.pale`) over a white part of a page.
+
+The strips behind the bars also take that tone, dark or pale (`--over`, `--below`).
+
+The line under the headline on Home goes round the dog owners. Each links to the
+whole review on Services by its `id`. Keep the bits short and word for word.
+`3d/hero.js` has a field round it that the objects slide off.
+
+Experience opens with a wall of everything, each linking to its own part. Add to
+the wall when something is added below it.
 
 A tile's `data-toy` can name several objects, and shows them in turn.
 

@@ -11,7 +11,7 @@
   var coarse = window.matchMedia('(pointer: coarse)').matches;
 
   // Card geometry, as fractions of the card width (matches styles.css).
-  var CARD_H = 1.22;
+  var CARD_H = 1.52;
   var LIN_DRAG = 4.2; // how quickly a thrown print slides to rest, per second
   var ANG_DRAG = 5;
   var STAGGER = 0.05; // each print leaves the pile a little after the last
@@ -103,6 +103,7 @@
 
   /* ------------------------------------------------------------- state */
   var w = 1, h = 1, cw = 160, gridScale = 1;
+  var over = 0, pan = 0; // how far the sorted grid runs past the screen, and how far it has moved
   var sort = 0, mode = 'pile';
   var clock = 0, topZ = cards.length + 1;
   var drag = null, dealt = false, visible = false;
@@ -131,7 +132,7 @@
   /* ------------------------------------------------------------ layout */
   // Scattered but even: one jittered cell per print.
   function pickHomes() {
-    var cols = mobile() ? 2 : 4;
+    var cols = mobile() ? 2 : 3;
     var rows = Math.ceil(cards.length / cols);
     var order = cards.map(function (_, i) { return i; }).sort(function () { return Math.random() - 0.5; });
     order.forEach(function (ci, k) {
@@ -160,17 +161,21 @@
     var counts = [];
     for (var k = 2; k <= n; k++) if (n % k === 0) counts.push(k);
     if (!counts.length) for (k = 2; k <= n; k++) counts.push(k);
-    var best = { cols: counts[0], size: 0 };
+    var best = { cols: counts[0], size: Math.min(w / counts[0], 380) };
     counts.forEach(function (cols) {
       var rows = Math.ceil(n / cols);
-      var size = Math.min((w - gap * (cols - 1)) / cols, (availH - gap * (rows - 1)) / rows / CARD_H);
-      if (size > best.size) best = { cols: cols, size: size };
+      var size = Math.min((w - gap * (cols - 1)) / cols, 380, availH / CARD_H);
+      if (cols === (mobile() ? 2 : 3)) best = { cols: cols, size: size, rows: rows };
     });
     var bc = best.cols, bs = best.size;
     var gridW = bc * bs + (bc - 1) * gap;
     var gridH = Math.ceil(n / bc) * bs * CARD_H + (Math.ceil(n / bc) - 1) * gap;
     var x0 = (w - gridW) / 2 + bs / 2;
-    var y0 = top + (availH - gridH) / 2 + (bs * CARD_H) / 2;
+    // Big prints matter more than fitting them all in: what does not fit
+    // scrolls past, and the track is that much longer.
+    over = Math.max(0, gridH - availH);
+    track.style.height = Math.round(h * 1.9 + over) + 'px';
+    var y0 = top + Math.max(0, availH - gridH) / 2 + (bs * CARD_H) / 2;
     gridScale = bs / cw;
     cards.forEach(function (c, i) {
       c.gx = x0 + (i % bc) * (bs + gap);
@@ -183,7 +188,7 @@
     var ow = w, oh = h;
     w = stage.clientWidth || 1;
     h = stage.clientHeight || 1;
-    cw = mobile() ? clamp(w * 0.34, 96, 140) : clamp(Math.min(w * 0.24, h * 0.28), 130, 250);
+    cw = mobile() ? clamp(Math.min(w * 0.4, h * 0.2), 96, 160) : clamp(Math.min(w * 0.22, h * 0.27), 130, 250);
     stage.style.setProperty('--cw', cw + 'px');
     cards.forEach(function (c) {
       c.x *= w / ow;
@@ -362,7 +367,7 @@
       var t = ease(clamp((sort - i * STAGGER) / span, 0, 1));
       var a0 = Math.atan2(Math.sin(c.a), Math.cos(c.a)); // shortest way back to upright
       var x = c.x + (c.gx - c.x) * t;
-      var y = c.y + (c.gy - c.y) * t;
+      var y = c.y + (c.gy - pan - c.y) * t;
       var a = a0 * (1 - t);
       var s = (1 + (gridScale - 1) * t) * (1 + Math.sin(Math.PI * t) * 0.1);
       var st = c.el.style;
@@ -398,7 +403,9 @@
   function onScroll() {
     if (!track.isConnected) return;
     var r = track.getBoundingClientRect();
-    var spanPx = r.height - stage.offsetHeight;
+    var spanPx = r.height - stage.offsetHeight - over;
+    pan = clamp(-r.top - spanPx * 0.85, 0, over);
+    hint.style.opacity = pan > 6 ? 0 : '';
     var p = spanPx > 0 ? clamp(-r.top / spanPx, 0, 1) : 0;
     sort = reduced ? (p > 0.45 ? 1 : 0) : smooth(0.12, 0.8, p);
     setMode(sort > 0.002 ? 'index' : 'pile');

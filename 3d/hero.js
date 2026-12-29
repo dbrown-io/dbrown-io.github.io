@@ -16,7 +16,7 @@ export function hero(box) {
 
   // Where each one lives, as fractions of the screen from its middle, and its
   // size. Wide screens put them round the words; tall ones use zones() below.
-  const wide = { dog: [-0.76, 0.42, 1.26], photography: [0.72, 0.42, 1.2], wash: [0.78, -0.46, 1.2], printing: [-0.8, -0.42, 1.12], pc: [0.3, 0.64, 0.74], garden: [-0.3, 0.62, 0.7], tutoring: [0.02, -0.68, 0.76] };
+  const wide = { dog: [-0.76, 0.42, 1.26], photography: [0.72, 0.42, 1.2], wash: [0.78, -0.46, 1.2], printing: [-0.8, -0.42, 1.12], pc: [0.3, 0.64, 0.74], garden: [-0.3, 0.62, 0.7], tutoring: [0.02, -0.8, 0.6] };
   const tilt = { dog: [0.62, 0.3, 0], photography: [0.12, -0.5, 0.1], wash: [0.3, -0.75, 0.08], printing: [0.24, 0.5, 0.06], pc: [0.35, 0.55, 0.3], garden: [0.35, 0.4, -0.14], tutoring: [0.5, 0.6, 0.12] };
   const things = Object.keys(wide).map((k, i) => {
     const m = mats(), o = jobs[k](m), hold = new T.Group();
@@ -201,7 +201,8 @@ export function hero(box) {
     if (clock < 1.5) return;
     const b = canvas.getBoundingClientRect();
     if (!demo.on) { demo.on = true; demo.x = b.width * rnd(0.3, 0.7); demo.y = b.height * 0.84; }
-    ghost.classList.toggle('on', !held);
+    // On a phone it goes behind the words and out the other side, never over a button.
+    ghost.classList.toggle('on', !held && !(tall() && demo.y > view.top - 30 && demo.y < view.end + 4));
     if (held) { demo.go = null; ghost.classList.remove('press'); return; }
     if (!demo.go || (demo.go.t && demo.go.t.off)) { ghost.classList.remove('press'); demo.go = plan(b); }
     const g = demo.go, [x, y] = spot(g, b);
@@ -221,6 +222,14 @@ export function hero(box) {
   const ease = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
   let raf = 0, last = 0, clock = 0, seen = true;
   const tmp = new T.Vector3();
+  const line = box.querySelector('.vouch'), field = { x: 0, y: 0, w: 0, h: 0, at: 0 };
+  function guard() {
+    field.at = clock + 0.5;
+    if (!line) return;
+    const b = canvas.getBoundingClientRect(), r = line.getBoundingClientRect(), wide = Math.max(...[...line.children].map((a) => a.offsetWidth));
+    field.x = ((r.left + r.right) / 2 - b.left) / b.width * 2 * W - W; field.y = H - ((r.top + r.bottom) / 2 - b.top) / b.height * 2 * H;
+    field.w = wide / b.width * W; field.h = r.height / b.height * H;
+  }
   const printer = things.find((t) => t.k === 'printing').o.children[0].userData;
   function step(dt) {
     clock += dt;
@@ -243,6 +252,18 @@ export function hero(box) {
       t.v.addScaledVector(tmp, (fast ? 62 : 9) * dt);
       if (near && !held && t !== over) { tmp.copy(t.p).sub(near); tmp.z = 0; const d = tmp.length(); if (d < 2.2 && d > 0.01) t.v.addScaledVector(tmp, (2.2 - d) / d * 3.2 * dt); }
       t.v.multiplyScalar(Math.exp((fast ? -12.5 : -2.7) * dt));
+    });
+    // A field round the line about the dogs: whatever drifts or is thrown at it
+    // slides off, so the words can always be read. A held one may cross it.
+    if (clock > field.at) guard();
+    if (field.w) things.forEach((t) => {
+      if (t === held || t.off || !t.size) return;
+      const dx = t.p.x - field.x, dy = t.p.y - field.y, nx = dx - Math.max(-field.w, Math.min(field.w, dx)), ny = dy - Math.max(-field.h, Math.min(field.h, dy));
+      const d = Math.hypot(nx, ny), need = t.size * 1.12 + 0.06;
+      if (d >= need) return;
+      // From right on top of it, out is down if it lives below, or else up.
+      const [ux, uy] = d > 0.01 ? [nx / d, ny / d] : [0, t.home.y < field.y ? -1 : 1], push = (need - d) * 95 * dt;
+      t.v.x += ux * push; t.v.y += uy * push;
     });
     // Two that overlap push each other apart.
     for (let a = 0; a < things.length; a++) for (let b = a + 1; b < things.length; b++) {

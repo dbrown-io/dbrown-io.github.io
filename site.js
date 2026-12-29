@@ -5,31 +5,37 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var bar = all('.bar .dock, .bar .dock > *');
 
-  /* --------------------------------- the blur behind the bars, on an iPhone */
-  // Safari there cuts anything pinned off at the clock, however far up it is
-  // put. Only the page shows behind it, so these two are part of the page.
+  /* ------------------------------------------- what passes under the bars */
+  // The strips behind the bars take the tone of the page there: dark or pale.
+  // At the top that is also the colour behind the clock on an iPhone, which
+  // goes black at the very end, where the page finishes on a dark footer.
+  var root = document.documentElement, haze, up, down, until = 0, on = false;
+  var REACH = 180, INSIDE = 92;
+  // Safari on an iPhone cuts anything pinned off at the clock, however far up
+  // it is put. Only the page shows behind it, so there they are part of it.
   if (window.CSS && CSS.supports('-webkit-touch-callout', 'none')) {
-    var haze = document.createElement('div'), up = document.createElement('i'), down = document.createElement('i'), until = 0, on = false;
+    haze = document.createElement('div'); up = document.createElement('i'); down = document.createElement('i');
     haze.className = 'haze'; haze.setAttribute('aria-hidden', 'true'); haze.append(up, down);
-    document.body.append(haze); document.documentElement.classList.add('hazy');
-    var REACH = 180, INSIDE = 92;
-    var place = function () {
-      up.style.transform = 'translateY(' + (scrollY + INSIDE - REACH) + 'px)';
-      down.style.transform = 'translateY(' + (scrollY + innerHeight - INSIDE) + 'px)';
-    };
-    // The colour behind the clock: that of the part of the page just under it,
-    // and black at the very end, where the page finishes on a dark footer.
-    var shade = function () {
-      var top = Math.max(-30, -scrollY), end = scrollY + innerHeight * 1.5 > document.documentElement.scrollHeight;
-      var dark = end || document.body.classList.contains('dark') || [].some.call(document.querySelectorAll('main [data-dark], main .dark, footer'), function (e) { var b = e.getBoundingClientRect(); return b.top <= top && b.bottom > top && b.width > innerWidth * .6; });
-      document.documentElement.classList.toggle('pale', !dark);
-    };
-    var step = function (now) { place(); shade(); on = now < until; if (on) requestAnimationFrame(step); };
-    var follow = function () { until = performance.now() + 250; place(); if (!on) { on = true; requestAnimationFrame(step); } };
-    ['scroll', 'resize'].forEach(function (e) { addEventListener(e, follow, { passive: true }); });
-    document.addEventListener('page:ready', follow); document.addEventListener('page:show', follow);
-    follow();
+    document.body.append(haze); root.classList.add('hazy');
   }
+  var place = function () {
+    if (!haze) return;
+    up.style.transform = 'translateY(' + (scrollY + INSIDE - REACH) + 'px)';
+    down.style.transform = 'translateY(' + (scrollY + innerHeight - INSIDE) + 'px)';
+  };
+  var shade = function () {
+    var plain = document.body.classList.contains('dark');
+    var boxes = plain ? [] : [].map.call(document.querySelectorAll('main [data-dark], main .dark, footer'), function (e) { return e.getBoundingClientRect(); }).filter(function (b) { return b.width > innerWidth * 0.6; });
+    var dark = function (y) { return plain || boxes.some(function (b) { return b.top <= y && b.bottom > y; }); };
+    var end = scrollY + innerHeight * 1.5 > root.scrollHeight;
+    root.classList.toggle('pale', !(haze && end || dark(Math.max(haze ? -30 : 12, -scrollY))));
+    root.classList.toggle('pale-low', !dark(innerHeight - 44));
+  };
+  var step = function (now) { place(); shade(); on = now < until; if (on) requestAnimationFrame(step); };
+  var follow = function () { until = performance.now() + 250; place(); if (!on) { on = true; requestAnimationFrame(step); } };
+  ['scroll', 'resize'].forEach(function (e) { addEventListener(e, follow, { passive: true }); });
+  document.addEventListener('page:ready', follow); document.addEventListener('page:show', follow);
+  follow();
 
   /* ------------------------------------------------ arrivals on scroll */
   if (!reduced) {
@@ -54,6 +60,24 @@
     // iOS Safari only applies :active once the page listens for touches.
     document.addEventListener('touchstart', function () {}, { passive: true });
   }
+
+  /* ------------------------------------------------ one owner at a time */
+  // The line under the headline goes round the owners. It waits while it is
+  // pointed at or focused, off screen, or if less movement is asked for. Each
+  // one opens the whole review on Services, which lights up on arrival.
+  if (!reduced) setInterval(function () {
+    var v = document.querySelector('main .vouch'), b = v && v.getBoundingClientRect();
+    if (!v || document.hidden || b.bottom < 0 || b.top > innerHeight || v.matches(':hover') && matchMedia('(hover: hover)').matches || v.contains(document.activeElement)) return;
+    var a = v.querySelector('.on'), n = a.nextElementSibling || v.firstElementChild;
+    n.classList.add('next'); void n.offsetWidth; n.classList.remove('next');
+    a.classList.remove('on'); n.classList.add('on');
+  }, 4500);
+  function light() {
+    var f = location.hash && document.getElementById(location.hash.slice(1));
+    if (!f || !f.matches('.said figure')) return;
+    f.animate([{ boxShadow: '0 0 0 3px #000' }, { boxShadow: '0 0 0 3px #000', offset: .6 }, { boxShadow: '0 0 0 3px transparent' }], { duration: 2200, delay: reduced ? 0 : 500, fill: 'backwards' });
+  }
+  document.addEventListener('page:show', light); light();
 
   /* ------------------------------------------------ the bend in the glass */
   // Chromium alone runs an SVG filter on a backdrop; everyone else keeps the
