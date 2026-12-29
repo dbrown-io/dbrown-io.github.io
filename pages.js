@@ -205,7 +205,7 @@
     var y = window.scrollY, c = getComputedStyle(document.body), box = document.createElement('div');
     box.className = 'leaving'; box.setAttribute('aria-hidden', 'true'); box.inert = true;
     box.style.setProperty('--bg', c.getPropertyValue('--bg')); box.style.setProperty('--fg', c.getPropertyValue('--fg'));
-    box.style.backgroundColor = c.backgroundColor; box.style.color = c.color;
+    box.style.backgroundColor = getComputedStyle(old).backgroundColor; box.style.color = c.color;
     document.body.append(box); box.append(old); box.scrollTop = y;
     box.getAnimations({ subtree: true }).forEach(function (a) { if (a.timeline === document.timeline) try { a.finish(); } catch (e) { a.cancel(); } });
     cover = box;

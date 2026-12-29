@@ -34,7 +34,12 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; }
-body { background-color: var(--bg); color: var(--fg); font: 17px/1.5 -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif; letter-spacing: -.012em; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+/* An iPhone paints the space behind its clock in the colour of html and body
+   together. Every page begins and ends black, so that is what html is, and the
+   white belongs to main. site.js turns it white over a white part of a page. */
+html { background-color: #000; } html.pale { background-color: #fff; }
+main { display: flow-root; background-color: var(--bg); }
+body { color: var(--fg); font: 17px/1.5 -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif; letter-spacing: -.012em; -webkit-font-smoothing: antialiased; overflow-x: clip; }
 img, svg { display: block; }
 picture { display: contents; }
 source { display: none; }
@@ -777,7 +782,7 @@ body.lightbox-open { overflow: hidden; }
   .photo > .tile:has(.day) .quote { margin-top: 0; }
   .photo > .tile .quote { margin-top: auto; }
   .toys-text { padding: 0 20px 40px; }
-  .toys-text { padding-block: 164px 192px; }
+  .toys-text { padding-block: 150px 178px; }
   .toys { min-height: 100svh;
     --still: url(images/bw/toy-dog.webp) 6% 76px / 40% auto no-repeat, url(images/bw/toy-garden.webp) 94% 76px / 40% auto no-repeat, url(images/bw/toy-printing.webp) 6% calc(100% - 100px) / 40% auto no-repeat, url(images/bw/toy-wash.webp) 94% calc(100% - 100px) / 40% auto no-repeat, #000;
     --still-room: calc(29vw + 88px) calc(29vw + 116px); }

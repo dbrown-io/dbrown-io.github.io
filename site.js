@@ -17,7 +17,14 @@
       up.style.transform = 'translateY(' + (scrollY + INSIDE - REACH) + 'px)';
       down.style.transform = 'translateY(' + (scrollY + innerHeight - INSIDE) + 'px)';
     };
-    var step = function (now) { place(); on = now < until; if (on) requestAnimationFrame(step); };
+    // The colour behind the clock: that of the part of the page just under it,
+    // and black at the very end, where the page finishes on a dark footer.
+    var shade = function () {
+      var top = Math.max(-30, -scrollY), end = scrollY + innerHeight * 1.5 > document.documentElement.scrollHeight;
+      var dark = end || document.body.classList.contains('dark') || [].some.call(document.querySelectorAll('main [data-dark], main .dark, footer'), function (e) { var b = e.getBoundingClientRect(); return b.top <= top && b.bottom > top && b.width > innerWidth * .6; });
+      document.documentElement.classList.toggle('pale', !dark);
+    };
+    var step = function (now) { place(); shade(); on = now < until; if (on) requestAnimationFrame(step); };
     var follow = function () { until = performance.now() + 250; place(); if (!on) { on = true; requestAnimationFrame(step); } };
     ['scroll', 'resize'].forEach(function (e) { addEventListener(e, follow, { passive: true }); });
     document.addEventListener('page:ready', follow); document.addEventListener('page:show', follow);

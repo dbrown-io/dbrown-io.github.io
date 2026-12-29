@@ -4,12 +4,28 @@ import { T, mesh, slab, cyl, tube } from './studio.js';
 const V = (x, y) => new T.Vector2(x, y);
 
 export const jobs = {
+  // A tennis ball sitting in the curl of a dog's lead. userData.ball bounces on
+  // its own; the lead lies where it is.
   dog(m) {
-    const g = new T.Group(), p = [];
-    g.add(mesh(new T.SphereGeometry(0.92, 112, 72), m.felt));
+    const g = new T.Group(), all = new T.Group(), ball = new T.Group(), lead = new T.Group(), p = []; g.add(all); all.add(ball, lead);
+    ball.add(mesh(new T.SphereGeometry(0.92, 112, 72), m.felt));
     // The seam of a tennis ball.
     for (let i = 0; i < 80; i++) { const t = i / 80 * Math.PI * 2, a = 0.7, b = 0.225; p.push([a * Math.cos(t) + b * Math.cos(3 * t), a * Math.sin(t) - b * Math.sin(3 * t), 2 * Math.sqrt(a * b) * Math.sin(2 * t)]); }
-    g.add(mesh(tube(p, 0.032, 200, true), m.black));
+    ball.add(mesh(tube(p, 0.032, 200, true), m.black));
+    ball.scale.setScalar(0.76);
+    // Seen from above: a loop for the hand on the left, then once round the ball.
+    const lie = (pts) => pts.map(([x, z, y = 0]) => [x, -0.62 + y, z]), R = 0.075;
+    lead.add(mesh(tube(lie([[-0.94, 0.3], [-1.12, 0.52, 0.03], [-1.5, 0.66, 0.1], [-1.8, 0.4, 0.13], [-1.7, 0.02, 0.1], [-1.3, -0.02, 0.05], [-0.94, 0.2, 0.02]]), R, 120), m.grey));
+    lead.add(mesh(tube(lie([[-0.98, 0.24], [-0.86, -0.3], [-0.45, -0.8], [0.2, -0.95], [0.82, -0.62], [1.04, 0.02], [0.84, 0.66], [0.34, 1.0], [-0.12, 1.06]]), R, 180), m.grey));
+    const bar = (x, z, turn, w) => { const c = mesh(cyl(R * 1.45, R * 1.45, w, 32), m.metal, x, -0.62, z); c.rotation.set(Math.PI / 2, 0, turn); lead.add(c); };
+    bar(-0.95, 0.2, -0.3, 0.2); bar(-0.1, 1.06, Math.PI / 2, 0.18);
+    // The clip that goes on the collar: a swivel, a hook and its sprung gate.
+    const clip = new T.Group(); clip.position.set(-0.24, -0.62, 1.06); clip.rotation.y = -0.16; lead.add(clip);
+    clip.add(mesh(new T.SphereGeometry(0.1, 24, 16), m.metal));
+    clip.add(mesh(tube([[-0.04, 0, 0], [-0.14, 0, 0.1], [-0.3, 0, 0.19], [-0.5, 0, 0.17], [-0.62, 0, 0.02], [-0.55, 0, -0.13], [-0.42, 0, -0.17]], 0.05, 70), m.metal));
+    clip.add(mesh(tube([[-0.04, 0, -0.02], [-0.14, 0, -0.12], [-0.28, 0, -0.165], [-0.44, 0, -0.15]], 0.032, 30), m.metal));
+    all.position.set(0.2, 0.08, -0.05); all.scale.setScalar(0.88);
+    Object.assign(g.userData, { ball, lead });
     return g;
   },
   photography(m) {
@@ -134,7 +150,7 @@ export const jobs = {
 // The true colour of each one, a little muted. bloom() hands back a function
 // that takes it from black and white (0) to colour (1).
 const TRUE = {
-  dog: { felt: 0xb9c63f }, photography: { matt: 0x6e3f27 }, pc: { black: 0x1c5a40, metal: 0xc9a14a },
+  dog: { felt: 0xb9c63f, grey: 0xa8622f }, photography: { matt: 0x6e3f27 }, pc: { black: 0x1c5a40, metal: 0xc9a14a },
   printing: { plastic: 0xd2752f }, garden: { white: 0xb0603f, leaf: 0x5f8f45, grey: 0x5f8f45, matt: 0x3a2719 },
   tutoring: { white: 0xd0a03c }, wash: { white: 0xb5282f }
 };

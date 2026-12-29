@@ -1,7 +1,8 @@
 // The job pictures on Services and Experience, brought to life: each object
 // does its job as it scrolls in, and again when it is pointed at, and leans
 // towards the pointer. One hidden renderer draws them all, one at a time and
-// only while something moves; every tile keeps its picture until then.
+// only while something moves; every tile keeps its picture until then. A tile
+// that names several objects shows them in turn while it is on screen.
 import { T, studio, mats, mesh, slab, damp } from './studio.js';
 import { jobs, bloom } from './jobs.js';
 
@@ -14,10 +15,12 @@ const tilt = { dog: [0.4, 0.3, 0], wash: [0.32, -0.75, 0.04], printing: [0.26, -
 const act = {
   // Thrown: two bounces, each lower than the last, turning as it goes.
   dog(o, t) {
-    const hop = (a, d, h) => { const u = (t - a) / d; return u > 0 && u < 1 ? 4 * u * (1 - u) * h : 0; }, hit = (a) => (t > a ? Math.exp(-11 * (t - a)) * Math.cos(20 * (t - a)) : 0);
-    o.move.position.y = hop(0.08, 0.72, 0.62) + hop(0.8, 0.5, 0.26);
-    const flat = 0.13 * hit(0.8) + 0.06 * hit(1.3); o.move.scale.set(1 + flat * 0.5, 1 - flat, 1 + flat * 0.5);
-    o.job.rotation.set(0, 0, -out(t / 1.7) * Math.PI * 2); return t > 2;
+    const { ball, lead } = o.job.userData, hop = (a, d, h) => { const u = (t - a) / d; return u > 0 && u < 1 ? 4 * u * (1 - u) * h : 0; }, hit = (a) => (t > a ? Math.exp(-11 * (t - a)) * Math.cos(20 * (t - a)) : 0);
+    const flat = 0.13 * hit(0.8) + 0.06 * hit(1.3); ball.scale.set(1 + flat * 0.5, 1 - flat, 1 + flat * 0.5).multiplyScalar(0.76);
+    ball.position.y = hop(0.08, 0.72, 0.8) + hop(0.8, 0.5, 0.32) - flat * 0.6;
+    ball.rotation.set(0, 0, -out(t / 1.7) * Math.PI * 2);
+    // The lead jumps a little as the ball lands.
+    lead.position.y = Math.abs(hit(0.8)) * 0.05 * (t > 0.8 ? 1 : 0); return t > 2;
   },
   wash(o, t) { const k = out(t / 1.5), x = (1 - k) * -4.6; o.move.position.x = x; o.job.userData.wheels.forEach((w) => { w.rotation.z = -x / 0.27; }); o.job.rotation.z = S(1.05, 1.3, t) * (1 - S(1.3, 1.75, t)) * -0.05; return t > 1.8; },
   tutoring(o, t) { const u = Math.min(1, t / 1.25); o.move.position.y = 4 * u * (1 - u) * 0.62 - 0.1; o.job.rotation.set(-u * Math.PI * 2, u * Math.PI * 2, 0); const land = t - 1.25; o.move.scale.y = land > 0 ? 1 - 0.13 * Math.exp(-7 * land) * Math.cos(16 * land) : 1; return t > 2; },
@@ -32,11 +35,13 @@ export function tiles(pics) {
   Object.defineProperty(hidden, 'clientWidth', { value: 500 }); Object.defineProperty(hidden, 'clientHeight', { value: 360 });
   const { r, scene, camera, fit } = studio(hidden, { fov: 24, fill: 0.5 });
   camera.position.z = 6.9; fit();
-  const all = pics.map((img) => {
-    const k = img.dataset.toy, m = mats(), o = { k, m, img, t: -1, x: 0, y: 0, gx: 0, gy: 0, live: false };
+  const all = pics.flatMap((img) => {
+    const c = document.createElement('canvas'); c.className = img.className; c.width = 1000; c.height = 720; c.setAttribute('aria-hidden', 'true');
+    const names = img.dataset.toy.split(' '), set = { img, c, ctx: c.getContext('2d'), live: false, at: 0, list: [], seen: false };
+    return (set.list = names.map((k) => {
+    const m = mats(), o = { k, m, img, set, t: -1, x: 0, y: 0, gx: 0, gy: 0, a: names[0] === k ? 1 : 0, wait: 0 };
     o.job = jobs[k](m); o.tint = bloom(k, m); o.warm = 0; o.rest = !!img.closest('.six') && matchMedia('(hover: hover)').matches; o.move = new T.Group(); o.root = new T.Group(); o.move.add(o.job); o.root.add(o.move); o.root.visible = false; scene.add(o.root);
     if (k === 'pc') { o.slot = new T.Group(); o.slot.add(mesh(slab(2.86, 0.2, 0.3, 0.04, 0.02), m.matt)); for (const s of [-1, 1]) o.slot.add(mesh(slab(0.16, 0.42, 0.22, 0.04, 0.02), m.white, s * 1.38, 0.13)); o.move.add(o.slot); o.move.scale.setScalar(0.92); o.job.position.y = -0.06; o.slot.position.y = -0.42; }
-    const c = document.createElement('canvas'); c.className = img.className; c.width = 1000; c.height = 720; c.setAttribute('aria-hidden', 'true'); o.c = c; o.ctx = c.getContext('2d');
     const tile = img.closest('.tile');
     tile.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const b = tile.getBoundingClientRect(); o.gx = (e.clientX - b.left) / b.width * 2 - 1; o.gy = (e.clientY - b.top) / b.height * 2 - 1; wake(); });
     tile.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; o.over = true; if (o.t < 0) o.t = 0; wake(); });
@@ -44,17 +49,28 @@ export function tiles(pics) {
     tile.addEventListener('focusin', () => { o.over = true; if (o.t < 0) o.t = 0; wake(); });
     tile.addEventListener('focusout', () => { o.over = false; wake(); });
     return o;
+    }));
   });
   let raf = 0, last = 0;
   function draw(o) {
     const [a, b, c] = tilt[o.k]; o.root.rotation.set(a + o.y * 0.22, b + o.x * 0.5, c);
     o.root.visible = true; r.render(scene, camera); o.root.visible = false;
-    o.ctx.clearRect(0, 0, 1000, 720); o.ctx.drawImage(hidden, 0, 0, 1000, 720);
-    if (!o.live) { o.live = true; o.img.replaceWith(o.c); }
+    const { ctx, c: view, img } = o.set;
+    ctx.globalAlpha = o.a; ctx.clearRect(0, 0, 1000, 720); ctx.drawImage(hidden, 0, 0, 1000, 720);
+    if (!o.set.live) { o.set.live = true; img.replaceWith(view); }
   }
   function frame(now) {
     raf = 0; const dt = Math.min(Math.max(0, now - last) / 1000, 0.05); last = now; let more = false;
     all.forEach((o) => {
+      if (o.set.list[o.set.at] !== o) return;
+      // Its turn is over a moment after it has finished, unless it is pointed at.
+      if (o.set.list.length > 1 && o.set.seen && o.t < 0 && o.woke) {
+        if (!o.over) o.wait += dt;
+        if (o.wait > 1.5) o.a = Math.max(0, o.a - dt / 0.3);
+        if (o.a === 0) { o.wait = 0; o.warm = 0; o.set.at = (o.set.at + 1) % o.set.list.length; const n = o.set.list[o.set.at]; n.t = 0; n.a = 0; more = true; draw(o); return; }
+        more = true;
+        if (o.wait > 1.5) { draw(o); return; }
+      } else o.a = Math.min(1, o.a + dt / 0.3);
       const turning = Math.abs(o.gx - o.x) + Math.abs(o.gy - o.y) > 0.004;
       // On Home the colour is only there while it is pointed at.
       const to = o.rest && !o.over ? 0 : 1, cold = o.woke && Math.abs(to - o.warm) > 0.01;
@@ -69,6 +85,7 @@ export function tiles(pics) {
   }
   function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   document.addEventListener('visibilitychange', wake);
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; io.unobserve(e.target); const o = all.find((x) => x.tile === e.target); setTimeout(() => { if (o.t < 0) { o.t = 0; wake(); } }, 250); }), { threshold: 0.45 });
+  const io = new IntersectionObserver((es) => es.forEach((e) => { const { set } = all.find((x) => x.tile === e.target), many = set.list.length > 1, o = set.list[set.at];
+    set.seen = e.isIntersecting; if (!e.isIntersecting) return; if (!many) io.unobserve(e.target); else if (o.woke) { wake(); return; } setTimeout(() => { if (o.t < 0) { o.t = 0; wake(); } }, 250); }), { threshold: 0.45 });
   all.forEach((o) => { o.tile = o.img.closest('.tile'); if (!o.rest) io.observe(o.tile); });
 }

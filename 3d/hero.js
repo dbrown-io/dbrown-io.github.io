@@ -16,8 +16,8 @@ export function hero(box) {
 
   // Where each one lives, as fractions of the screen from its middle, and its
   // size. Wide screens put them round the words; tall ones use zones() below.
-  const wide = { dog: [-0.75, 0.42, 1.12], photography: [0.72, 0.42, 1.2], wash: [0.78, -0.46, 1.2], printing: [-0.8, -0.42, 1.12], pc: [0.3, 0.64, 0.74], garden: [-0.3, 0.62, 0.7], tutoring: [0.02, -0.68, 0.76] };
-  const tilt = { dog: [0.4, 0.3, 0], photography: [0.12, -0.5, 0.1], wash: [0.3, -0.75, 0.08], printing: [0.24, 0.5, 0.06], pc: [0.35, 0.55, 0.3], garden: [0.35, 0.4, -0.14], tutoring: [0.5, 0.6, 0.12] };
+  const wide = { dog: [-0.76, 0.42, 1.26], photography: [0.72, 0.42, 1.2], wash: [0.78, -0.46, 1.2], printing: [-0.8, -0.42, 1.12], pc: [0.3, 0.64, 0.74], garden: [-0.3, 0.62, 0.7], tutoring: [0.02, -0.68, 0.76] };
+  const tilt = { dog: [0.62, 0.3, 0], photography: [0.12, -0.5, 0.1], wash: [0.3, -0.75, 0.08], printing: [0.24, 0.5, 0.06], pc: [0.35, 0.55, 0.3], garden: [0.35, 0.4, -0.14], tutoring: [0.5, 0.6, 0.12] };
   const things = Object.keys(wide).map((k, i) => {
     const m = mats(), o = jobs[k](m), hold = new T.Group();
     hold.add(o); scene.add(hold);
@@ -41,7 +41,7 @@ export function hero(box) {
       for (let i = 0; a && i < a.count; i++) v.fromBufferAttribute(a, i).applyMatrix4(n.matrixWorld).toArray().forEach((c, j) => { lo[j] = Math.min(lo[j], c); hi[j] = Math.max(hi[j], c); });
     });
     const [a, b] = hi.map((c, j) => c - lo[j]).sort((p, q) => q - p);
-    t.ext = Math.max((a + b) / 2, a * 0.86);
+    t.ext = Math.max((a + b) / 2, a * 0.86) * (t.k === 'dog' ? 0.84 : 1);
   });
   const by = (k) => things.find((t) => t.k === k);
   const put = (v, x, y) => v.set((x / view.w * 2 - 1) * W, (1 - y / view.h * 2) * H, 0);
@@ -53,7 +53,10 @@ export function hero(box) {
     view.top = kids[0].getBoundingClientRect().top - b.top;
     view.end = kids[kids.length - 1].getBoundingClientRect().bottom - b.top;
     const zone = (a, z) => ({ a, h: Math.max(60, z - a), y(f) { return this.a + this.h * f; } });
-    return [zone(66, view.top - 8), zone(view.end + 12, b.height - 86)];
+    // Clear of the lower bar too, if there is room for that above the fold.
+    const low = Math.min(b.height, innerHeight) - 86;
+    view.low = low > view.end + 70 ? low : b.height - 86;
+    return [zone(66, view.top - 8), zone(view.end + 12, view.low)];
   }
   // Four have a place; three wait off the side and take turns.
   const cast = ['dog', 'photography', 'printing', 'wash'].map(by), queue = ['garden', 'tutoring', 'pc'].map(by);
@@ -270,7 +273,7 @@ export function hero(box) {
       const x = Math.min(b.width - half, Math.max(half, (s.x + 1) / 2 * b.width));
       let y = Math.min(b.height - (tall() ? 130 : 56), (1 - s.y) / 2 * b.height);
       // On a phone it stays on its own side of the words.
-      if (tall()) y = named.p.y > (1 - (view.top + view.end) / view.h) * H ? Math.min(y, view.top - label.offsetHeight - 8) : Math.max(y, view.end + 8);
+      if (tall()) y = named.p.y > (1 - (view.top + view.end) / view.h) * H ? Math.min(y, view.top - label.offsetHeight - 8) : Math.max(Math.min(y, view.low - label.offsetHeight + 4), view.end + 8);
       label.style.transform = `translate(${x}px, ${y}px) translate(-50%, 0)`;
     }
   }

@@ -66,7 +66,12 @@ of that. It keeps visited pages as they were left. It sends `page:show` (with `f
 
 Safari on an iPhone draws nothing pinned behind the clock or the address bar,
 only the page. So the blur behind the bars is two strips in the page there
-(`.haze`, placed by `site.js`), and `body::before` and `::after` elsewhere.
+(`.haze`, placed by `site.js`), and `body::before` and `::after` elsewhere. The
+space behind the clock takes the colour of `html` and `body` together, so `body`
+is clear, `main` holds the page's own colour, and `site.js` turns `html` white
+(`.pale`) over a white part of a page.
+
+A tile's `data-toy` can name several objects, and shows them in turn.
 
 On a phone four objects are on screen at a time and the other three take turns.
 
