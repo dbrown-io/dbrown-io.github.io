@@ -163,6 +163,8 @@ Prices, grades, view counts and testimonials are real or absent.
   name only, never the owner's.
 - Dogs stay at David's house with a parent always there. His going to theirs is
   "only if you're very close by". Never put a distance on it.
+- Reptiles are looked after at their own home, only if it is "very close by", or at
+  David's if the tank can be moved. No distance there either.
 - No dog photo shoots for hire. David stopped offering them.
 - Plain words. Short sentences. If it sounds like an advert, cut it.
 
