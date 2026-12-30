@@ -106,25 +106,31 @@
     if (last && count(at) === 1 && tall(last, at[0]) < most * 1.9) last.push(at[0]); else out.push(at);
     return out.filter(function (a) { return count(a) > 1; }).map(function (a) { return a.reduce(function (n, r) { return n.concat(r.kids); }, []); });
   }
+  // Where the cards belong, not where they are drawn: a card on its way in is
+  // somewhere else, and offsetTop does not count that.
   function box(p) {
-    var a = p.ends.map(function (k) { return k.getBoundingClientRect(); });
-    return { left: Math.min.apply(0, a.map(function (b) { return b.left; })), right: Math.max.apply(0, a.map(function (b) { return b.right; })), top: Math.min.apply(0, a.map(function (b) { return b.top; })), bottom: Math.max.apply(0, a.map(function (b) { return b.bottom; })) };
+    var o = p.ends[0].offsetParent.getBoundingClientRect(), l = 1e9, r = -1e9, t = 1e9, b = -1e9;
+    p.ends.forEach(function (k) { l = Math.min(l, k.offsetLeft); r = Math.max(r, k.offsetLeft + k.offsetWidth); t = Math.min(t, k.offsetTop); b = Math.max(b, k.offsetTop + k.offsetHeight); });
+    return { left: o.left + l, right: o.left + r, top: o.top + t, bottom: o.top + b };
   }
   function tie(p) {
     var mark = location.hash && document.getElementById(location.hash.slice(1));
     // A card that a link leads to stays put, or the page would land beside it.
     if (p.tied || root.classList.contains('still') || mark && p.kids.some(function (k) { return k.contains(mark); })) return;
-    p.kids.forEach(function (k) { k.classList.remove('out'); });
+    p.tied = true; clearTimeout(p.wait); lay(p);
+  }
+  // Again whenever a photo arrives late and moves things.
+  function lay(p) {
+    p.kids.forEach(function (k) { k.classList.remove('out', 'tied'); k.style.transition = k.style.translate = k.style.rotate = k.style.scale = 'none'; });
     // On the wall it is the pictures that make the pile. Their names come after.
     var wall = p.kids[0].closest('.wall'), far = wall ? 2.2 : 1;
     var own = p.kids.map(function (k) { return k.getBoundingClientRect(); }), B = box(p);
     var at = wall ? p.kids.map(function (k) { return k.querySelector('img, i').getBoundingClientRect(); }) : own;
     var x = (B.left + B.right) / 2, y = B.top + Math.min((B.bottom - B.top) / 2, innerHeight * 0.4);
-    p.top = B.top + scrollY; p.tall = B.bottom - B.top; p.tied = true;
     p.kids.forEach(function (k, i) {
       var b = at[i], o = own[i], set = { '--bx': Math.round(x - b.left - b.width / 2 + (i % 3 - 1) * 9 * far) + 'px', '--by': Math.round(y - b.top - b.height / 2 + (i % 2 ? 7 : -7) * far) + 'px', '--br': (LEAN[i % 6] * Math.min(1, 420 / b.width) * (wall ? 1.5 : 1)).toFixed(1) + 'deg', '--o': Math.round(b.left - o.left + b.width / 2) + 'px ' + Math.round(b.top - o.top + b.height / 2) + 'px', '--n': i };
       for (var n in set) k.style.setProperty(n, set[n]);
-      k.classList.add('tied');
+      k.classList.add('tied'); k.style.transition = k.style.translate = k.style.rotate = k.style.scale = '';
     });
   }
   function free(p, now) {
@@ -137,11 +143,10 @@
   }
   function look() {
     piles.forEach(function (p) {
-      if (!p.ends[0].isConnected || p.hold) return;
-      // While it is tied its cards are not where they belong, so go by where they were.
-      var top = p.tied ? p.top - scrollY : box(p).top, still = root.classList.contains('still');
+      if (!p.ends[0].isConnected || !p.ends[0].offsetParent || p.hold) return;
+      var b = box(p), top = b.top, still = root.classList.contains('still');
       if (!p.tied) { if (top > innerHeight + 60) tie(p); }
-      else if (still || top + Math.min(p.tall / 2, innerHeight * 0.3) < innerHeight * 0.8) free(p);
+      else if (still || top + Math.min((b.bottom - top) / 2, innerHeight * 0.3) < innerHeight * (innerWidth > 820 ? 0.88 : 1)) free(p);
     });
   }
   // What is already in view when a page opens is shown as a pile for a moment.
@@ -248,7 +253,7 @@
       if (!u.isConnected || !u.offsetWidth) return;
       var b = ring.getBoundingClientRect(), stop = root.classList.contains('still');
       if (!tied && !stop && b.top > innerHeight + 60) { tied = true; u.classList.add('tied'); u.dispatchEvent(new Event('tied')); }
-      else if (tied && (stop || b.top + Math.min(b.height / 2, innerHeight * 0.3) < innerHeight * (wide ? 0.98 : 0.6))) free();
+      else if (tied && (stop || b.top + Math.min(b.height / 2, innerHeight * 0.3) < innerHeight * (wide ? 0.98 : 0.75))) free();
       if (!raf && goal() !== m) { last = performance.now(); raf = requestAnimationFrame(step); }
     }
     function free() { if (!tied) return; tied = false; u.classList.remove('tied'); u.dispatchEvent(new Event('burst')); }
@@ -266,6 +271,8 @@
   if (!reduced) {
     bundle(); jobs(); document.addEventListener('page:show', function (e) { bundle(e); jobs(); });
     addEventListener('scroll', look, { passive: true }); document.addEventListener('motion', look);
+    var due = 0;
+    document.addEventListener('load', function () { if (!due) due = requestAnimationFrame(function () { due = 0; piles.forEach(function (p) { if (p.tied && !p.hold && p.ends[0].offsetParent) lay(p); }); look(); }); }, true);
     var wide = innerWidth;
     addEventListener('resize', function () { if (innerWidth === wide) return; wide = innerWidth; piles.forEach(function (p) { free(p, true); }); });
     // A link to a card further down has to find it in its place.

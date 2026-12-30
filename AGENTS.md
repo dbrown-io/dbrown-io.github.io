@@ -90,6 +90,8 @@ on every page. A long group is split into piles that fit on a screen, and a card
 with nothing to overlap never piles. The wall on Experience does it each time the
 page is opened. A card a link leads to must be in its place before the page
 scrolls, or it lands beside it.
+Safari gives a photo no room until it has loaded, so never keep a height or a place
+measured once: `box()` works it out each time, and late photos measure again.
 
 The cursor on Home goes in rounds, every object once in a random order. It clicks
 or double clicks each and picks three up. A real press sends it away for a second.
