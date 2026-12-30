@@ -66,14 +66,14 @@ other pages one at a time, and last the full-size photos. Data saver gets none
 of that. It keeps visited pages as they were left. It sends `page:show` (with `fresh`) and `page:ready` on
 `document`; a script that sets up something on a page listens for those.
 
-Safari on an iPhone draws nothing pinned behind the clock or the address bar,
-only the page. So the blur behind the bars is two strips in the page there
-(`.haze`, placed by `site.js`), and `body::before` and `::after` elsewhere. The
-space behind the clock takes the colour of `html` and `body` together, so `body`
-is clear, `main` holds the page's own colour, and `site.js` turns `html` white
-(`.pale`) over a white part of a page.
-
-The strips behind the bars also take that tone, dark or pale (`--over`, `--below`).
+What goes under the bars is blurred by two strips the browser pins, `body::before`
+and `::after`. They have no tint: one had to change from black to white, and David
+saw it every time. Safari on an iPhone draws nothing pinned behind the clock or the
+address bar, only the page, so there two long strips in the page (`.haze`, moved by
+`site.js`) cover the ends. They can be a few frames late, so they stay tucked under
+the pinned ones. The space behind the clock takes the colour of `html` and `body`
+together, so `body` is clear, `main` holds the page's own colour, and `site.js`
+turns `html` white (`.pale`) over a white part of a page.
 
 The line under the headline on Home goes round the dog owners. Each links to the
 whole review on Services by its `id`. Keep the bits short and word for word.

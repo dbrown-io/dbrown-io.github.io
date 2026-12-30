@@ -6,11 +6,10 @@
   var bar = all('.bar .dock, .bar .dock > *');
 
   /* ------------------------------------------- what passes under the bars */
-  // The strips behind the bars take the tone of the page there: dark or pale.
-  // At the top that is also the colour behind the clock on an iPhone, which
+  // The colour behind the clock on an iPhone is the page's own, dark or pale. It
   // goes black at the very end, where the page finishes on a dark footer.
   var root = document.documentElement, haze, up, down, until = 0, on = false;
-  var REACH = 180, INSIDE = 92;
+  var REACH = 440, INSIDE = 70;
   // Safari on an iPhone cuts anything pinned off at the clock, however far up
   // it is put. Only the page shows behind it, so there they are part of it.
   if (window.CSS && CSS.supports('-webkit-touch-callout', 'none')) {
@@ -29,7 +28,6 @@
     var dark = function (y) { return plain || boxes.some(function (b) { return b.top <= y && b.bottom > y; }); };
     var end = scrollY + innerHeight * 1.5 > root.scrollHeight;
     root.classList.toggle('pale', !(haze && end || dark(Math.max(haze ? -30 : 12, -scrollY))));
-    root.classList.toggle('pale-low', !dark(innerHeight - 44));
   };
   var step = function (now) { place(); shade(); on = now < until; if (on) requestAnimationFrame(step); };
   var follow = function () { until = performance.now() + 250; place(); if (!on) { on = true; requestAnimationFrame(step); } };
