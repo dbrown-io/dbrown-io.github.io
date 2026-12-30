@@ -301,13 +301,29 @@
     // in its corner on every page that has something moving by itself.
     var stop = document.createElement('button');
     stop.className = 'pause'; stop.type = 'button'; stop.hidden = true;
-    stop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M8.5 6v12M15.5 6v12"/><path class="play" d="M8 5.5v13l11-6.5z"/></svg><span class="sr-only">Pause the movement</span>';
+    stop.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="bars" d="M8.5 6v12M15.5 6v12"/><path class="play" d="M8 5.5v13l11-6.5z"/></svg><span class="label">Pause animation</span>';
     document.body.append(stop);
     var kept = function () { try { return sessionStorage.getItem('still') === '1'; } catch (e) { return root.classList.contains('still'); } };
     hold(kept());
-    document.addEventListener('page:show', function () { hold(root.classList.contains('still')); });
+    // The first time the site is opened it swells into a bubble that says what it
+    // is for, and shrinks back to the plain button ten seconds later.
+    var told = false, open = 0;
+    var shut = function () { if (!open) return; clearTimeout(open); open = 0; stop.classList.remove('open'); stop.classList.add('shut'); };
+    var tell = function () {
+      try { told = told || sessionStorage.getItem('told') === '1'; } catch (e) { /* private */ }
+      if (told || stop.hidden || document.hidden || root.classList.contains('still')) return;
+      var label = stop.querySelector('.label'), w = Math.ceil(label.offsetWidth) + 64, b = stop.getBoundingClientRect(), v = document.querySelector('main .vouch .on');
+      // Not over the line from a dog owner, on a very short screen.
+      if (v) { var o = v.getBoundingClientRect(); if (o.bottom > b.top && o.top < b.bottom && o.right > b.right - w) return; }
+      told = true; try { sessionStorage.setItem('told', '1'); } catch (e) { /* private */ }
+      stop.style.setProperty('--w', w + 'px'); stop.classList.add('open');
+      open = setTimeout(shut, 10000);
+    };
+    setTimeout(tell, 900); document.addEventListener('visibilitychange', function () { setTimeout(tell, 900); });
+    document.addEventListener('page:show', function () { hold(root.classList.contains('still')); setTimeout(tell, 600); });
     document.addEventListener('click', function (e) {
       if (!e.target.closest || !e.target.closest('.pause')) return;
+      shut();
       var on = !root.classList.contains('still'); hold(on);
       try { sessionStorage.setItem('still', on ? '1' : ''); } catch (x) { /* private */ }
     });

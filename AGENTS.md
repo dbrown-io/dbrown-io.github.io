@@ -94,7 +94,9 @@ scrolls, or it lands beside it.
 The cursor on Home goes in rounds, every object once in a random order. It clicks
 or double clicks each and picks three up. A real press sends it away for a second.
 
-One pause button, bottom right, stops everything that moves by itself.
+One pause button, bottom right, stops everything that moves by itself. The first time
+the site is opened it swells into a bubble that says "Pause animation" and shrinks
+back after ten seconds: once a visit, never over the line from a dog owner.
 
 The filming set-up on the video essay card is `filming` in `3d/jobs.js`. Its phone
 turns to keep the mouse in frame, wherever it is on the page.

@@ -30,6 +30,7 @@
   // What is worth saying depends on the job. With JS off it stays about dogs.
   var hint = form.querySelector('#f-hint'), hints = {
     dog: hint.textContent,
+    reptile: 'Say what animal it is, what it eats and how often, and if the tank is easy to move.',
     wash: 'Say what needs washing, how big it is, and if there is an outside tap.',
     garden: 'Say what needs doing and roughly how big the garden is.',
     tutoring: 'Say the subject, the year group, and what they are stuck on.',
@@ -37,7 +38,7 @@
     pc: 'Say what computer it is and what it is doing, or not doing.',
     work: 'Say what it is, when, and where.'
   };
-  function advise() { hint.textContent = hints[picker.selectedOptions[0].getAttribute('data-job')] || 'Say what it is and when you need it.'; }
+  function advise() { hint.textContent = hints[picker.selectedOptions[0].getAttribute('data-job')] || 'Say what it is and when you need it. If it is about an animal, say what kind.'; }
   picker.addEventListener('change', advise);
   advise(); pick(location.search);
   document.addEventListener('page:show', function (e) { pick(e.detail.url.search); });
