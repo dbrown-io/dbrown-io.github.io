@@ -188,7 +188,7 @@
       if (!u.isConnected || !u.offsetWidth) return;
       wide = innerWidth > 820;
       var was = u.classList.contains('tied'); u.classList.remove('tied', 'loose'); u.classList.add('flat');
-      lis.forEach(function (li) { [li.firstElementChild].concat(parts(li)).forEach(function (e) { if (e) e.removeAttribute('style'); }); });
+      lis.forEach(function (li) { li.style.height = ''; [li.firstElementChild].concat(parts(li)).forEach(function (e) { if (e) e.removeAttribute('style'); }); });
       var R = ring.getBoundingClientRect(), M = me.getBoundingClientRect();
       drop = u.getBoundingClientRect().top - R.top;
       lis.forEach(function (li, i) {
@@ -206,7 +206,6 @@
         s.setProperty('--bx', Math.round(M.left + M.width / 2 - b.left - cx + (i % 3 - 1) * 9) + 'px');
         s.setProperty('--by', Math.round(M.top + M.height / 2 - b.top - cy + (i % 2 ? 7 : -7)) + 'px');
         s.setProperty('--br', [-7, 5, -3, 8, -5, 3][i] + 'deg'); s.setProperty('--n', i);
-        s.height = b.height + 'px';
       });
       u.classList.remove('flat'); if (was) u.classList.add('tied');
       m = goal(); draw();
@@ -223,6 +222,8 @@
       u.classList.toggle('loose', !still);
       lis.forEach(function (li, i) {
         var t = li.firstElementChild, P = parts(li);
+        // Held open only while its card is away. Never otherwise: it would cut the card off.
+        li.style.height = still ? '' : B[i].h + 'px';
         if (still) { [t].concat(P).forEach(function (e) { if (e) e.removeAttribute('style'); }); return; }
         var k = soft(m * 1.25 - i * 0.05), a = A[i], b = B[i], s = t.style;
         s.width = mix(a.w, b.w, k) + 'px'; s.height = mix(a.h, b.h, k) + 'px';
@@ -254,6 +255,8 @@
     u.addEventListener('focusin', free);
     addEventListener('scroll', look, { passive: true });
     addEventListener('resize', function () { measure(); look(); });
+    // Safari gives a picture no room until it has arrived, so measure again then.
+    u.addEventListener('load', function () { measure(); look(); }, true);
     // tiles.js swaps each picture for a live one, which needs placing too.
     new MutationObserver(draw).observe(u, { childList: true, subtree: true });
     document.addEventListener('page:show', function () { measure(); look(); });

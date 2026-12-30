@@ -863,7 +863,7 @@ body.lightbox-open { overflow: hidden; }
 #jobs, #work { scroll-margin-top: 40px; }
 .six { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
 .six .tile { padding: 14px 18px 20px; border-radius: 24px; }
-.six .tile > .toy { width: 100%; max-width: none; margin: 0 0 8px; }
+.six .tile > .toy { display: block; aspect-ratio: 500 / 360; width: 100%; max-width: none; margin: 0 0 8px; }
 .six h3 { font-size: 18px; line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
 .six small { margin-top: 5px; font-size: 14px; color: var(--dim); }
 .how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 40px; margin-top: 44px; list-style: none; padding: 0; counter-reset: n; font-size: 18px; line-height: 1.45; color: var(--dim); }
