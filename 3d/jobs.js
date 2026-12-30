@@ -110,6 +110,51 @@ export const jobs = {
     all.scale.setScalar(0.81); all.position.set(-0.05, -0.17, 0);
     return g;
   },
+  // The set-up a video is filmed with, seen from where the speaker stands: a
+  // phone on a tripod, a laptop on its own stand just under it with the script,
+  // and a big soft light. userData.head is the phone, which follows; scroll moves
+  // the script; glow is the light.
+  filming(m) {
+    const g = new T.Group(), all = new T.Group(), head = new T.Group(), LOW = -1.24; g.add(all); head.rotation.order = 'YXZ';
+    const rod = (a, b, r, mat) => { const A = new T.Vector3(...a), B = new T.Vector3(...b), o = mesh(cyl(r, r, A.distanceTo(B), 20), mat); o.position.copy(A).add(B).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), B.sub(A).normalize()); all.add(o); return o; };
+    const legs = (x, z, top, out, r, mat, turn) => { for (let i = 0; i < 3; i++) { const a = turn + i * Math.PI * 2 / 3, e = [x + Math.sin(a) * out, LOW, z + Math.cos(a) * out]; rod([x, top, z], e, r, mat); all.add(mesh(new T.SphereGeometry(r * 1.7, 16, 12), m.black, ...e)); } };
+    // Tripod and phone, held on its side.
+    const X = 0.42, Z = -0.62;
+    legs(X, Z, -0.12, 0.56, 0.032, m.matt, Math.PI); rod([X, -0.2, Z], [X, 0.52, Z], 0.036, m.metal);
+    all.add(mesh(cyl(0.085, 0.085, 0.12, 32), m.black, X, -0.1, Z));
+    head.position.set(X, 0.56, Z); all.add(head); head.add(mesh(new T.SphereGeometry(0.075, 28, 18), m.metal));
+    head.add(mesh(slab(0.16, 0.76, 0.05, 0.03, 0.015), m.matt, 0, 0.36, -0.05)); for (const y of [0.06, 0.68]) head.add(mesh(slab(0.2, 0.06, 0.17, 0.025, 0.012), m.matt, 0, y, 0.02));
+    head.add(mesh(slab(1.16, 0.56, 0.075, 0.1, 0.025), m.white, 0, 0.37, 0.03));
+    head.add(mesh(slab(0.32, 0.34, 0.04, 0.08, 0.015), m.white, -0.36, 0.44, 0.08));
+    for (const [x, y] of [[-0.43, 0.515], [-0.43, 0.365], [-0.29, 0.44]]) { const a = mesh(cyl(0.062, 0.062, 0.05, 36), m.metal, x, y, 0.11), b = mesh(cyl(0.05, 0.05, 0.054, 36), m.glass, x, y, 0.111); a.rotation.x = b.rotation.x = Math.PI / 2; head.add(a, b); }
+    const light = mesh(new T.SphereGeometry(0.028, 20, 14), m.plastic, -0.265, 0.55, 0.1); head.add(light);
+    // Laptop, open, on a stand of its own.
+    const lap = new T.Group(); lap.position.set(X, -0.5, 0.2); all.add(lap);
+    lap.add(mesh(slab(1.22, 0.8, 0.05, 0.07, 0.018), m.metal)); lap.children[0].rotation.x = -Math.PI / 2;
+    const keys = mesh(slab(1.02, 0.36, 0.012, 0.03, 0.004), m.black, 0, 0.028, -0.1); keys.rotation.x = -Math.PI / 2; const pad = mesh(slab(0.4, 0.2, 0.01, 0.02, 0.003), m.grey, 0, 0.027, 0.24); pad.rotation.x = -Math.PI / 2; lap.add(keys, pad);
+    const lid = new T.Group(); lid.position.set(0, 0.03, -0.39); lid.rotation.x = -0.2; lap.add(lid);
+    lid.add(mesh(slab(1.22, 0.8, 0.035, 0.07, 0.014), m.metal, 0, 0.4, -0.01)); lid.add(mesh(slab(1.18, 0.76, 0.01, 0.055, 0.003), m.black, 0, 0.4, 0.012));
+    // The script: its title, then lines that are only marks at this size.
+    const c = document.createElement('canvas'); c.width = 660; c.height = 1200; const x = c.getContext('2d'); x.fillStyle = '#111'; x.fillRect(0, 0, 660, 1200);
+    x.fillStyle = '#fff'; x.font = '600 56px -apple-system, Inter, Arial, sans-serif'; x.fillText('Is anything', 60, 92); x.fillText('truly private?', 60, 158);
+    [500, 440, 520, 300, 0, 480, 530, 400, 510, 220, 0, 520, 470, 350, 0, 500, 430, 520, 260].forEach((w, i) => { if (!w) return; x.globalAlpha = 0.8; x.fillRect(60, 218 + i * 50, w, 20); });
+    const page = new T.CanvasTexture(c); page.colorSpace = T.SRGBColorSpace; page.repeat.set(1, 0.345); page.offset.set(0, 0.655); page.anisotropy = 8;
+    lid.add(mesh(new T.PlaneGeometry(1.1, 0.69), new T.MeshBasicMaterial({ map: page, toneMapped: false }), 0, 0.4, 0.02));
+    // The mark that shows which line is being read.
+    lid.add(mesh(slab(0.035, 0.15, 0.012, 0.012, 0.003), m.plastic, -0.5, 0.42, 0.026));
+    rod([X, -0.53, 0.14], [X, LOW + 0.03, 0.14], 0.036, m.metal); all.add(mesh(slab(0.5, 0.4, 0.04, 0.05, 0.012), m.matt, X, -0.545, 0.16)); all.children.at(-1).rotation.x = -Math.PI / 2;
+    all.add(mesh(cyl(0.3, 0.32, 0.045, 64), m.matt, X, LOW + 0.01, 0.14));
+    // The light: a white front, a black box behind it, a stand.
+    const box = new T.Group(); box.position.set(-0.98, 0.52, -0.34); box.rotation.set(0.1, 0.5, 0, 'YXZ'); all.add(box);
+    const glow = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+    box.add(mesh(slab(1.0, 1.24, 0.1, 0.05, 0.02), m.black, 0, 0, -0.03)); box.add(mesh(slab(0.92, 1.16, 0.02, 0.03, 0.006), glow, 0, 0, 0.03));
+    const back = mesh(new T.CylinderGeometry(0.7, 0.16, 0.42, 4, 1), m.matt, 0, 0, -0.28); back.geometry.rotateY(Math.PI / 4); back.rotation.x = Math.PI / 2; back.scale.set(1, 1, 1.22); box.add(back);
+    const lamp = mesh(cyl(0.13, 0.13, 0.34, 40), m.black, 0, 0, -0.6); lamp.rotation.x = Math.PI / 2; box.add(lamp);
+    const sx = -0.98 - 0.26, sz = -0.34 - 0.48; rod([sx, 0.5, sz], [sx, LOW + 0.2, sz], 0.034, m.metal); legs(sx, sz, -0.72, 0.42, 0.026, m.matt, 0.4);
+    all.position.set(0.16, 0.06, 0.1); all.scale.setScalar(0.97);
+    Object.assign(g.userData, { head, light, page, glow, yaw: 0, nod: 0 });
+    return g;
+  },
   garden(m) {
     const g = new T.Group();
     g.add(mesh(new T.LatheGeometry([V(0, -1), V(0.44, -1), V(0.47, -0.97), V(0.6, -0.32), V(0.7, -0.32), V(0.71, -0.1), V(0.62, -0.1), V(0.58, -0.2), V(0, -0.2)], 112), m.white));
@@ -153,7 +198,7 @@ export const jobs = {
 const TRUE = {
   dog: { felt: 0xb9c63f, grey: 0xa8622f }, photography: { matt: 0x6e3f27 }, pc: { black: 0x1c5a40, metal: 0xc9a14a },
   printing: { plastic: 0xd2752f }, garden: { white: 0xb0603f, leaf: 0x5f8f45, grey: 0x5f8f45, matt: 0x3a2719 },
-  tutoring: { white: 0xd0a03c }, wash: { white: 0xb5282f }
+  filming: { plastic: 0xe0261c }, tutoring: { white: 0xd0a03c }, wash: { white: 0xb5282f }
 };
 export function bloom(k, m) {
   const all = Object.entries(TRUE[k]).map(([n, c]) => ({ mat: m[n], from: m[n].color.clone(), to: new T.Color(c) }));

@@ -96,6 +96,9 @@ or double clicks each and picks three up. A real press sends it away for a secon
 
 One pause button, bottom right, stops everything that moves by itself.
 
+The filming set-up on the video essay card is `filming` in `3d/jobs.js`. Its phone
+turns to keep the mouse in frame, wherever it is on the page.
+
 Experience opens with a wall of everything, each linking to its own part. Add to
 the wall when something is added below it.
 
@@ -153,6 +156,8 @@ Prices, grades, view counts and testimonials are real or absent.
 - Work experience is from July 2027, any kind. It is said at the top and bottom of
   Experience and in the last card on About, and nowhere on Home: David asked for
   that. Never give the exact term dates: they point to a school.
+- The video essay "won a school prize". Do not name the prize or the scheme: the
+  name points to a school.
 - Bonnie's review is a joke by the owner, and the card has to say so.
 - Owners' quotes are word for word and used with their permission. The dog's
   name only, never the owner's.

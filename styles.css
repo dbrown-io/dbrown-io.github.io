@@ -1117,3 +1117,11 @@ body.lightbox-open { overflow: hidden; }
 .six.flat > li { translate: none !important; rotate: none !important; scale: none !important; transition: none !important; }
 .emoji { display: inline-block; width: 1.2em; height: 1.2em; margin: 0; vertical-align: -.24em; }
 picture { display: contents; }
+
+/* Eleven on the wall: the first is two wide, so both rows are full. */
+.wall li:first-child { grid-column: span 2; }
+@media (min-width: 821px) { .wall ul { grid-template-columns: repeat(6, minmax(0, 1fr)); } .wall li:first-child a > img { aspect-ratio: auto; height: calc(((min(var(--page), 100vw - 2 * var(--gut)) - 70px) / 6) * .75); object-position: 50% 3%; } }
+@media (max-width: 559px) { .wall a { min-height: 66px; grid-template-columns: 56px minmax(0, 1fr); } .wall ul { row-gap: max(6px, calc((100svh - 648px) / 8)); } }
+.clip .toy { width: 100%; max-width: none; height: auto; margin: 0; border-radius: 0; }
+.lead .later { margin-top: 32px; }
+.lead .later-by { margin-top: 14px; font-size: 16px; color: var(--dim); }

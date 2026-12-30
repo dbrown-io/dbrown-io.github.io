@@ -68,7 +68,8 @@
   // Fluent Emoji by Microsoft, MIT, licence beside them.
   var EMOJI = {
     '\uD83D\uDE01': 'images/emoji/1f601.webp', '\uD83D\uDE0D': 'images/emoji/1f60d.webp',
-    '\uD83D\uDE4F': 'images/emoji/1f64f.webp', '\uD83E\uDEE3': 'images/emoji/1fae3.webp'
+    '\uD83D\uDE4F': 'images/emoji/1f64f.webp', '\uD83E\uDEE3': 'images/emoji/1fae3.webp',
+    '\uD83E\uDD17': 'images/emoji/1f917.webp'
   };
   function emojis() {
     if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) return;

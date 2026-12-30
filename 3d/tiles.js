@@ -9,7 +9,7 @@ import { jobs, bloom } from './jobs.js';
 const S = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const out = (t) => 1 - Math.pow(1 - Math.min(1, t), 3);
 const spring = (t) => (t <= 0 ? 0 : 1 - Math.exp(-5.5 * t) * Math.cos(9 * t));
-const tilt = { dog: [0.4, 0.3, 0], wash: [0.32, -0.75, 0.04], printing: [0.26, -0.5, 0.03], pc: [0.3, 0.5, 0.22], garden: [0.32, 0.4, -0.05], tutoring: [0.5, 0.6, 0.08] };
+const tilt = { dog: [0.4, 0.3, 0], wash: [0.32, -0.75, 0.04], printing: [0.26, -0.5, 0.03], pc: [0.3, 0.5, 0.22], garden: [0.32, 0.4, -0.05], tutoring: [0.5, 0.6, 0.08], filming: [0.1, -0.3, 0] };
 
 // How each one acts it out. t is seconds since it started; true when finished.
 const act = {
@@ -26,6 +26,12 @@ const act = {
   tutoring(o, t) { const u = Math.min(1, t / 1.25); o.move.position.y = 4 * u * (1 - u) * 0.62 - 0.1; o.job.rotation.set(-u * Math.PI * 2, u * Math.PI * 2, 0); const land = t - 1.25; o.move.scale.y = land > 0 ? 1 - 0.13 * Math.exp(-7 * land) * Math.cos(16 * land) : 1; return t > 2; },
   // The top third unwinds, then is printed again, smoothly.
   printing(o, t) { const u = t < 0.9 ? 1 - S(0.1, 0.9, t) * 0.32 : 0.68 + Math.min(1, (t - 0.9) / 5) * 0.32; o.job.userData.run(u, 1 - S(0, 0.5, t) + S(5.9, 6.7, t)); return t > 6.8; },
+  // The light flickers on, the phone finds the speaker, and the script rolls.
+  filming(o, t) {
+    const u = o.job.userData, on = t < 0.25 ? 0 : t < 0.33 ? 0.8 : t < 0.45 ? 0.2 : S(0.45, 0.8, t) * 0.8 + 0.2;
+    u.glow.color.setScalar(0.42 + 0.58 * on); u.yaw = -0.5 * S(0.2, 0.7, t) + 0.8 * S(0.9, 1.6, t); u.nod = 0.06 * Math.sin(S(1.6, 2.1, t) * Math.PI);
+    u.page.offset.y = 0.655 * (1 - S(1.8, 7.6, t) * 0.8); u.light.scale.setScalar(t > 1.7 && t < 7.6 && Math.sin((t - 1.7) * 6) < 0 ? 0.3 : 1.15); return t > 7.8;
+  },
   garden(o, t) { const u = o.job.userData; u.plant.scale.set(1, Math.max(0.001, spring(t * 0.9)), 1); u.leaves.forEach((l, i) => { const k = Math.max(0.001, spring(t - 0.45 - i * 0.16)); l.scale.set(...l.userData.s.map((v) => v * k)); }); return t > 2.2; },
   pc(o, t) { const k = S(0.15, 0.75, t); o.job.position.y = 0.16 + (1 - k) * 0.95 - S(0.85, 0.98, t) * 0.22; o.slot.position.y = -0.42 - Math.sin(S(0.85, 1.25, t) * Math.PI) * 0.05; return t > 1.4; }
 };
@@ -50,9 +56,15 @@ export async function tiles(pics, rest) {
     o.job = jobs[k](m); if (k === 'garden') o.job.scale.multiplyScalar(1.16); o.tint = bloom(k, m); o.warm = 0; o.rest = !!img.closest('.six') && matchMedia('(hover: hover)').matches; o.move = new T.Group(); o.root = new T.Group(); o.move.add(o.job); o.root.add(o.move); o.root.visible = false; scene.add(o.root);
     if (k === 'pc') { o.slot = new T.Group(); o.slot.add(mesh(slab(2.86, 0.2, 0.3, 0.04, 0.02), m.matt)); for (const s of [-1, 1]) o.slot.add(mesh(slab(0.16, 0.42, 0.22, 0.04, 0.02), m.white, s * 1.38, 0.13)); o.move.add(o.slot); o.move.scale.setScalar(0.92); o.job.position.y = -0.06; o.slot.position.y = -0.42; }
     const tile = img.closest('.tile');
-    tile.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const b = tile.getBoundingClientRect(); o.gx = (e.clientX - b.left) / b.width * 2 - 1; o.gy = (e.clientY - b.top) / b.height * 2 - 1; wake(); });
+    if (k === 'filming') document.addEventListener('pointermove', (e) => {
+      // The phone keeps the pointer in frame wherever it is on the page.
+      if (e.pointerType !== 'mouse' || set.gone || o.t >= 0 || !o.woke || !tile.isConnected || document.documentElement.classList.contains('still')) return;
+      const b = set.c.getBoundingClientRect(), to = (v) => Math.max(-1, Math.min(1, v));
+      o.gx = to((e.clientX - b.left - b.width / 2) / (innerWidth * 0.45)); o.gy = to((e.clientY - b.top - b.height / 2) / (innerHeight * 0.6)); wake();
+    }, { passive: true });
+    else tile.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const b = tile.getBoundingClientRect(); o.gx = (e.clientX - b.left) / b.width * 2 - 1; o.gy = (e.clientY - b.top) / b.height * 2 - 1; wake(); });
     tile.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; o.over = true; if (o.t < 0) o.t = 0; wake(); });
-    tile.addEventListener('pointerleave', () => { o.over = false; o.gx = o.gy = 0; wake(); });
+    tile.addEventListener('pointerleave', () => { o.over = false; if (k !== 'filming') o.gx = o.gy = 0; wake(); });
     tile.addEventListener('focusin', () => { o.over = true; if (o.t < 0) o.t = 0; wake(); });
     tile.addEventListener('focusout', () => { o.over = false; wake(); });
     return o;
@@ -61,7 +73,10 @@ export async function tiles(pics, rest) {
   // Every shader is ready before the first one is asked to move.
   if (rest) { await rest(); all.forEach((o) => { o.root.visible = true; }); try { await r.compileAsync(scene, camera); } catch (e) { /* it is done on the first draw instead */ } all.forEach((o) => { o.root.visible = false; }); await rest(); all.forEach((o) => { o.root.visible = true; }); r.render(scene, camera); all.forEach((o) => { o.root.visible = false; }); }
   function draw(o) {
-    const [a, b, c] = tilt[o.k]; o.root.rotation.set(a + o.y * 0.22, b + o.x * 0.5, c);
+    const [a, b, c] = tilt[o.k], u = o.job.userData;
+    // The filming set-up stands still and only the phone turns.
+    if (u.head) { o.root.rotation.set(a, b, c); u.head.rotation.set(u.nod + o.y * 0.22, u.yaw + o.x * 0.6, 0); }
+    else o.root.rotation.set(a + o.y * 0.22, b + o.x * 0.5, c);
     o.root.visible = true; r.render(scene, camera); o.root.visible = false;
     const { ctx, c: view, img } = o.set;
     ctx.globalAlpha = o.a; ctx.clearRect(0, 0, view.width, view.height); ctx.drawImage(hidden, 0, 0, view.width, view.height);
