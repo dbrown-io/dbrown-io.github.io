@@ -1,7 +1,7 @@
 // The homelab, putting itself together as the page is scrolled. The two
 // brackets are David's own CAD files from the homelab repo; everything else is
 // built to the real sizes. One unit is 10cm.
-import { T, studio, mats, mesh, slab, cyl, tube, damp } from './studio.js';
+import { T, studio, mats, mesh, slab, cyl, tube, damp, due } from './studio.js';
 
 const S = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const L = 3.04, D = 2.12, THICK = 0.149, FOOT = 0.05, PORT = 0.002;
@@ -224,6 +224,7 @@ step.visible = c > 0.5; step.scale.setScalar(Math.max(0.001, S(2.6, 2.8, p)));
   function frame(now) {
     raf = 0; if (!seen || document.hidden || rests()) return;
     raf = requestAnimationFrame(frame);
+    if (!due(now, last)) return;
     const dt = Math.min(Math.max(0, now - last) / 1000, 0.05); last = now; pace(dt); guide(dt); pose(dt); r.render(scene, camera);
   }
   // Paused: only a hand or a key turns it.

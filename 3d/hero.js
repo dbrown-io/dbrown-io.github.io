@@ -1,7 +1,7 @@
 // The seven jobs, floating round the headline. They drift, get out of the
 // pointer's way, bump into each other, and can be picked up and thrown. A tap
 // opens the booking form with that job chosen.
-import { T, studio, mats, damp } from './studio.js';
+import { T, studio, mats, damp, due } from './studio.js';
 import { jobs, bloom } from './jobs.js';
 
 export async function hero(box) {
@@ -468,6 +468,7 @@ export async function hero(box) {
     if (!seen || document.hidden || rest()) return;
     if (spent() && Math.abs(leaving() - gone) < 0.002) { tidy(); return; }
     raf = requestAnimationFrame(frame);
+    if (!due(now, last)) return;
     const dt = Math.min(Math.max(0, now - last) / 1000, 0.05); last = now;
     pace(dt); step(dt); show(dt); tidy();
     // On a phone they are all out of sight for a while, and then nothing is drawn.

@@ -3,7 +3,7 @@
 // towards the pointer. One hidden renderer draws them all, one at a time and
 // only while something moves; every tile keeps its picture until then. A tile
 // that names several objects shows them in turn while it is on screen.
-import { T, studio, mats, mesh, slab, damp } from './studio.js';
+import { T, studio, mats, mesh, slab, damp, due } from './studio.js';
 import { jobs, bloom } from './jobs.js';
 
 const S = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -83,6 +83,7 @@ export async function tiles(pics, rest) {
     if (!o.set.live) { o.set.live = true; img.replaceWith(view); }
   }
   function frame(now) {
+    if (!due(now, last)) { raf = requestAnimationFrame(frame); return; }
     raf = 0; const dt = Math.min(Math.max(0, now - last) / 1000, 0.05); last = now; let more = false;
     all.forEach((o) => {
       if (o.set.list[o.set.at] !== o || o.set.gone) return;

@@ -2,6 +2,26 @@
 // lights to reflect, black, white and metal to build with, and a few shapes.
 import * as T from './three.js';
 
+// Everything 3D shares one frame rate. It starts at 30 a second, which leaves room
+// for the page to finish loading, and goes up to 60 once the screen keeps time:
+// within 3 seconds on a computer, 10 on a phone. A device that cannot hold 60 goes
+// back to an even 30, gets one more try 15 seconds later, and then stays there.
+const phone = matchMedia('(pointer: coarse)').matches, [soonest, latest, spell] = phone ? [2500, 10000, 1000] : [800, 3000, 400];
+export const beat = { fps: 30 };
+let before = 0, ran = 0, part = 0, ticks = 0, late = 0, bad = 0, falls = 0, wait = 0;
+function listen(now) {
+  const gap = now - before; if (!gap) return; before = now;
+  if (gap < 0 || gap > 250) { part = ticks = late = 0; return; } // it was asleep
+  ran += gap; part += gap; ticks++; if (gap > 25) late++;
+  if (part < spell) return;
+  const share = late / ticks; part = ticks = late = 0;
+  if (beat.fps === 30) { if (ran >= wait && (ran >= soonest && share <= 0.1 || ran >= latest - spell && share <= 0.35)) { beat.fps = 60; bad = 0; } return; }
+  bad = share > 0.35 ? bad + 1 : 0;
+  if (bad * spell >= 2000) { beat.fps = 30; wait = ++falls > 1 ? Infinity : ran + 15000; }
+}
+// Is it time to draw? Asked at every refresh of the screen, whatever its speed.
+export function due(now, last) { listen(now); return now - last >= 1000 / beat.fps - 4; }
+
 export function studio(canvas, opts) {
   const r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   r.debug.checkShaderErrors = false; // asking makes the browser stop and wait
@@ -24,7 +44,7 @@ export function studio(canvas, opts) {
   }
   // Under a second of slow frames and the picture is drawn a little coarser.
   function pace(dt) {
-    slow = dt > 0.024 ? slow + dt : Math.max(0, slow - dt * 2);
+    slow = dt > 1.45 / beat.fps ? slow + dt : Math.max(0, slow - dt * 2);
     if (slow > 0.7 && most > 1) { most = Math.max(1, r.getPixelRatio() * 0.75); slow = 0; fit(); }
   }
   return { r, scene, camera, fit, pace };

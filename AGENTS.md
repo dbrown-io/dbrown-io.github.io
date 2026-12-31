@@ -122,6 +122,10 @@ until things are calm to fetch other pages. Data saver and reduced motion get no
 3D at all, not even the files. Big photos are AVIF in a `<picture>` with WebP
 behind, so a rule for `> img` needs a `> picture > img` too.
 
+Everything 3D shares one frame rate (`beat` and `due()` in `3d/studio.js`): 30 a second
+at first, 60 once the screen keeps time, within 3 seconds on a computer and 10 on a
+phone. A device that cannot hold 60 stays at an even 30.
+
 ## The booking form
 
 The formspree endpoint is the form's own `action`, which is also the fallback
