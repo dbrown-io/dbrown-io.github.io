@@ -46,6 +46,9 @@ asked for calm. The Photography gallery is the exception and is in full colour.
   other is full size. The skies in the city ones are calmed from the originals.
 - `images/bw/` is grey, `images/pop/` has the one colour, `images/` holds the
   colour originals. Keep originals.
+- `images/share/` is what a shared link shows, one 1200 by 630 card a page. 3D printing is
+  left off them until the printer arrives. A new picture needs a new file name, since apps
+  keep the old one.
 - Photos sit whole in a frame with rounded corners. No fading to black.
 - Never show a photo much larger than it is. It has to look sharp on a wide
   desktop, a laptop, an 8 inch tablet and an iPhone 11, the smallest size.
