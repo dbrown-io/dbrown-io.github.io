@@ -296,11 +296,24 @@
   // one opens the whole review on Services, which lights up on arrival.
   if (!reduced) setInterval(function () {
     var v = document.querySelector('main .vouch'), b = v && v.getBoundingClientRect();
-    if (!v || document.hidden || root.classList.contains('still') || b.bottom < 0 || b.top > innerHeight || v.matches(':hover') && matchMedia('(hover: hover)').matches || v.contains(document.activeElement)) return;
+    if (!v || document.hidden || root.classList.contains('away') || root.classList.contains('still') || b.bottom < 0 || b.top > innerHeight || v.matches(':hover') && matchMedia('(hover: hover)').matches || v.contains(document.activeElement)) return;
     var a = v.querySelector('.on'), n = a.nextElementSibling || v.firstElementChild;
     n.classList.add('next'); void n.offsetWidth; n.classList.remove('next');
     a.classList.remove('on'); n.classList.add('on');
   }, 4500);
+  // Clicking into another window stops everything too, even with the page still in
+  // view. Coming back carries on. Scrolling it from outside wakes it for a while.
+  var nap = 0;
+  function away(on) {
+    clearTimeout(nap);
+    if (root.classList.contains('away') === on) return;
+    root.classList.toggle('away', on); document.dispatchEvent(new Event('motion'));
+  }
+  addEventListener('blur', function () { away(true); });
+  addEventListener('focus', function () { away(false); });
+  ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(function (e) {
+    addEventListener(e, function () { away(false); if (!document.hasFocus()) nap = setTimeout(function () { away(true); }, 4000); }, { passive: true });
+  });
   // One button stops all of it, on every page, until it is pressed again.
   function hold(on) {
     root.classList.toggle('still', on);

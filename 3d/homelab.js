@@ -1,7 +1,7 @@
 // The homelab, putting itself together as the page is scrolled. The two
 // brackets are David's own CAD files from the homelab repo; everything else is
 // built to the real sizes. One unit is 10cm.
-import { T, studio, mats, mesh, slab, cyl, tube, damp, due } from './studio.js';
+import { T, studio, mats, mesh, slab, cyl, tube, damp, due, asleep } from './studio.js';
 
 const S = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const L = 3.04, D = 2.12, THICK = 0.149, FOOT = 0.05, PORT = 0.002;
@@ -222,14 +222,14 @@ step.visible = c > 0.5; step.scale.setScalar(Math.max(0.001, S(2.6, 2.8, p)));
     if (gt > 5.2) { gt = gone = 0; way = -way; }
   }
   function frame(now) {
-    raf = 0; if (!seen || document.hidden || rests()) return;
+    raf = 0; if (!seen || asleep() || rests()) return;
     raf = requestAnimationFrame(frame);
     if (!due(now, last)) return;
     const dt = Math.min(Math.max(0, now - last) / 1000, 0.05); last = now; pace(dt); guide(dt); pose(dt); r.render(scene, camera);
   }
   // Paused: only a hand or a key turns it.
   const rests = () => clock > 1 && !grip && Math.abs(vturn) < 0.02 && document.documentElement.classList.contains('still');
-  function wake() { if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function wake() { if (!raf && seen && !asleep()) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   stage.addEventListener('pointerdown', (e) => { if (p < 3.5 || e.button || e.target.closest('a')) return; grip = { x: e.clientX, y: e.clientY, t: e.timeStamp }; try { stage.setPointerCapture(e.pointerId); } catch (x) { /* gone */ } });
   stage.addEventListener('pointermove', (e) => { if (!grip) return; const dx = e.clientX - grip.x, dt = Math.max(8, e.timeStamp - grip.t) / 1000; turn -= dx * 0.006; if (e.pointerType === 'mouse') tip += (e.clientY - grip.y) * 0.004; tip = Math.min(0.75, Math.max(-0.3, tip)); vturn = -dx * 0.006 / dt * 0.6; grip = { x: e.clientX, y: e.clientY, t: e.timeStamp }; });
   if (built) {
@@ -240,8 +240,11 @@ step.visible = c > 0.5; step.scale.setScalar(Math.max(0.001, S(2.6, 2.8, p)));
   const let_ = () => { grip = null; }; stage.addEventListener('pointerup', let_); stage.addEventListener('pointercancel', let_);
   addEventListener('scroll', measure, { passive: true });
   new IntersectionObserver((es) => { seen = es[0].isIntersecting; measure(); wake(); }).observe(section);
-  document.addEventListener('visibilitychange', wake);
+  document.addEventListener('visibilitychange', wake); document.addEventListener('motion', wake);
   new ResizeObserver(() => { if (canvas.clientWidth) { fit(); clear(); measure(); } }).observe(canvas);
   fit(); clear(); measure(); p = target; pose(0.016); r.render(scene, camera); section.classList.add('is-3d');
+  // "Drag to turn" has said its piece five seconds after it is first seen.
+  const hint = stage.querySelector('.hint');
+  if (hint) new IntersectionObserver((es, io) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); setTimeout(() => hint.classList.add('said-it'), 5000); }, { threshold: 0.5 }).observe(hint);
   if (built) r.shadowMap.autoUpdate = false; // only the view turns, so one shadow does
 }

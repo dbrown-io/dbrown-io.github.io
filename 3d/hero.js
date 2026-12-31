@@ -1,7 +1,7 @@
 // The seven jobs, floating round the headline. They drift, get out of the
 // pointer's way, bump into each other, and can be picked up and thrown. A tap
 // opens the booking form with that job chosen.
-import { T, studio, mats, damp, due } from './studio.js';
+import { T, studio, mats, damp, due, asleep } from './studio.js';
 import { jobs, bloom } from './jobs.js';
 
 export async function hero(box) {
@@ -465,7 +465,7 @@ export async function hero(box) {
   }
   function frame(now) {
     raf = 0;
-    if (!seen || document.hidden || rest()) return;
+    if (!seen || asleep() || rest()) return;
     if (spent() && Math.abs(leaving() - gone) < 0.002) { tidy(); return; }
     raf = requestAnimationFrame(frame);
     if (!due(now, last)) return;
@@ -476,7 +476,7 @@ export async function hero(box) {
   }
   // Paused, it holds the picture it had. The opening is always let finish.
   const rest = () => clock > 2.5 && Math.abs(leaving() - gone) < 0.002 && document.documentElement.classList.contains('still');
-  function wake() { if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function wake() { if (!raf && seen && !asleep()) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   // The shaders are made ready off to one side, so the first frame is not held up.
   try { await r.compileAsync(scene, camera); } catch (e) { /* the first frame does it */ }
   seen = true;

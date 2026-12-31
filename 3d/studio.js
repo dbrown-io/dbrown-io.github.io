@@ -22,6 +22,9 @@ function listen(now) {
 // Is it time to draw? Asked at every refresh of the screen, whatever its speed.
 export function due(now, last) { listen(now); return now - last >= 1000 / beat.fps - 4; }
 
+// Out of sight, or still in view with another window being used (site.js).
+export const asleep = () => document.hidden || document.documentElement.classList.contains('away');
+
 export function studio(canvas, opts) {
   const r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   r.debug.checkShaderErrors = false; // asking makes the browser stop and wait

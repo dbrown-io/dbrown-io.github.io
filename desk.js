@@ -111,6 +111,7 @@
 
   function mobile() { return w < 520; }
   // On narrow screens the tabs float along the bottom (styles.css).
+  function asleep() { return document.hidden || document.documentElement.classList.contains('away'); }
   function tabsBelow() { return window.innerWidth < 600 || window.innerWidth <= 820 && window.innerHeight > 500; }
 
   var hintState = '';
@@ -386,10 +387,10 @@
     last = t;
     var moving = step(dt);
     render();
-    if ((moving || drag) && visible && !document.hidden) raf = requestAnimationFrame(frame);
+    if ((moving || drag) && visible && !asleep()) raf = requestAnimationFrame(frame);
   }
   function wake() {
-    if (raf || !visible || document.hidden || reduced && !drag) return;
+    if (raf || !visible || asleep() || reduced && !drag) return;
     last = performance.now();
     raf = requestAnimationFrame(frame);
   }
@@ -470,7 +471,7 @@
     if (visible) wake();
   }).observe(track);
 
-  document.addEventListener('visibilitychange', wake);
+  document.addEventListener('visibilitychange', wake); document.addEventListener('motion', wake);
   window.addEventListener('scroll', onScroll, { passive: true });
   if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
   else window.addEventListener('resize', resize);

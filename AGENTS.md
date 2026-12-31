@@ -100,6 +100,10 @@ measured once: `box()` works it out each time, and late photos measure again.
 The cursor on Home goes in rounds, every object once in a random order. It clicks
 or double clicks each and picks three up. A real press sends it away for a second.
 
+Everything stops when the tab is hidden or another window is being used (`.away`, set
+by `site.js`; `asleep()` in `3d/studio.js`) and carries on from there. Anything new
+that moves by itself has to obey it.
+
 One pause button, bottom right, stops everything that moves by itself. The first time
 the site is opened it swells into a bubble that says "Pause animation" and shrinks
 back after ten seconds: once a visit, never over the line from a dog owner.
