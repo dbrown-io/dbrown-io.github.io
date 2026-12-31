@@ -19,6 +19,8 @@ export async function hero(box) {
   // Where each one lives, as fractions of the screen from its middle, and its
   // size. Wide screens put them round the words; tall ones use zones() below.
   const wide = { dog: [-0.76, 0.42, 1.26], photography: [0.72, 0.42, 1.2], wash: [0.78, -0.46, 1.2], printing: [-0.8, -0.42, 1.12], pc: [0.41, 0.6, 0.74], garden: [-0.4, 0.57, 0.68], tutoring: [0.02, -0.8, 0.6] };
+  // A phone on its side: the words need the middle, so they keep to the two ends.
+  const ends = { dog: [-0.82, 0.4, 1.1], garden: [-0.69, -0.1, 0.66], printing: [-0.84, -0.56, 1.05], photography: [0.83, 0.42, 1.05], pc: [0.7, 0.04, 0.7], wash: [0.85, -0.26, 1.05], tutoring: [0.68, -0.7, 0.62] };
   const tilt = { dog: [0.62, 0.3, 0], photography: [0.12, -0.5, 0.1], wash: [0.3, -0.75, 0.08], printing: [0.24, 0.5, 0.06], pc: [0.35, 0.55, 0.3], garden: [0.35, 0.4, -0.14], tutoring: [0.5, 0.6, 0.12] };
   // Black on black disappears, so the darkest two are a mid grey here.
   const LIFT = { tutoring: [['matt', 0x5a5a5a], ['black', 0x707070]], pc: [['matt', 0x4a4a4a], ['black', 0x5c5c5c]] };
@@ -74,7 +76,7 @@ export async function hero(box) {
   function edge(t, v) {
     const s = nest[t.k]; if (!s) return v.set(W * 1.4, H * 1.5, 0);
     // The nearest side, so none of them cuts across the words.
-    if (tall()) return v.set(Math.sign(t.home.x) * (W + t.size * 1.6), t.home.y, 0);
+    if (flat()) return v.set(Math.sign(t.home.x) * (W + t.size * 1.6), t.home.y, 0);
     const [side, y] = hide[t.k];
     return v.set(side * (W - 0.12 * t.size), H * y, 0);
   }
@@ -86,8 +88,8 @@ export async function hero(box) {
     const o = t.o; edge(t, spare);
     o.position.set(mix(o.position.x, spare.x, e), mix(o.position.y, spare.y, e) , o.position.z + Math.sin(Math.PI * e) * 2.5);
     o.rotation.y += e * (spare.x > 0 ? -0.7 : 0.7); o.rotation.z += Math.sin(Math.PI * e) * (t.i % 2 ? 1.2 : -1.2);
-    o.scale.setScalar(Math.max(0.0001, t.size * mix(1, tall() ? 1 : 0.8, e)));
-    o.visible = e < 1 || !tall() && !!s;
+    o.scale.setScalar(Math.max(0.0001, t.size * mix(1, flat() ? 1 : 0.8, e)));
+    o.visible = e < 1 || !flat() && !!s;
     if (!jump || !s) return;
     const k = Math.min(1, (clock - jump - 0.04 - s.n * 0.045) / 0.46);
     if (k <= 0) return;
@@ -116,6 +118,8 @@ export async function hero(box) {
   // Everything here works in screen pixels; put() and size() turn them into
   // the scene's units. None of it runs on a wide screen.
   const tall = () => camera.aspect <= 1.05;
+  // On its side a phone has no ring of cards either.
+  const flat = () => tall() || innerHeight <= 500;
   const view = { w: 1, h: 1, top: 0, end: 0 };
   // How big each model is as built: the mean of its two longest sides. This
   // three.js has no Box3, so the corners are read off the geometry.
@@ -179,7 +183,7 @@ export async function hero(box) {
     H = Math.tan(camera.fov * Math.PI / 360) * 16; W = H * camera.aspect;
     if (tall()) { arrange(); return; }
     things.forEach((t) => { t.off = false; t.drift = 1; });
-    const set = wide, k = Math.min(1, W / 5.6);
+    const set = flat() ? ends : wide, k = Math.min(1, W / 5.6);
     things.forEach((t) => { const [x, y, s] = set[t.k]; t.want = s * k * 0.98; const room = Math.max(0, W - t.want * 1.62); t.home.set(Math.min(room, Math.max(-room, x * W)), y * H, 0); });
   }
   layout();

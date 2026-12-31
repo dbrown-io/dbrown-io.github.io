@@ -51,6 +51,10 @@ asked for calm. The Photography gallery is the exception and is in full colour.
   desktop, a laptop, an 8 inch tablet and an iPhone 11, the smallest size.
 - System font first, Inter (served from `fonts/`) elsewhere.
 
+A phone on its side is `(min-width: 600px) and (max-height: 500px)`: one bar at the
+top, words beside the photo, nothing taller than the screen, and the objects on Home
+at the two ends (`ends` in `3d/hero.js`). Its rules are the last in `styles.css`.
+
 ## Motion
 
 Three curves on `:root`: `--e-spring`, `--e-bounce`, `--e-out`. Say what a

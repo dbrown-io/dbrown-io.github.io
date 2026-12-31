@@ -10,7 +10,7 @@
   // through the words like a strike. SOFT is how far an edge fades either side:
   // wide for the glass, tighter for the words so they can be read all the way.
   var GAP = 10, SOFT = 12, WORDS = 6;
-  var wide = window.matchMedia('(min-width: 821px)'), pieces = [], dark = [], due = 0, until = 0;
+  var wide = window.matchMedia('(min-width: 821px), (min-width: 600px) and (max-height: 500px)'), pieces = [], dark = [], due = 0, until = 0;
 
   function skin(piece, lit) {
     var p = document.createElement('div');

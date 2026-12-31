@@ -74,6 +74,7 @@
   function emojis() {
     if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) return;
     all('main blockquote').forEach(function (q) {
+      if (q.querySelector('.emoji')) return; // done already: its alt holds the same character
       var h = q.innerHTML, was = h;
       Object.keys(EMOJI).forEach(function (k) { h = h.split(k).join('<img class="emoji" src="' + EMOJI[k] + '" width="96" height="96" alt="' + k + '">'); });
       if (h !== was) q.innerHTML = h;
@@ -126,7 +127,7 @@
     var wall = p.kids[0].closest('.wall'), far = wall ? 2.2 : 1;
     var own = p.kids.map(function (k) { return k.getBoundingClientRect(); }), B = box(p);
     var at = wall ? p.kids.map(function (k) { return k.querySelector('img, i').getBoundingClientRect(); }) : own;
-    var x = (B.left + B.right) / 2, y = B.top + Math.min((B.bottom - B.top) / 2, innerHeight * 0.4);
+    var x = (B.left + B.right) / 2, y = B.top + Math.min((B.bottom - B.top) / 2, innerHeight * 0.3);
     p.kids.forEach(function (k, i) {
       var b = at[i], o = own[i], set = { '--bx': Math.round(x - b.left - b.width / 2 + (i % 3 - 1) * 9 * far) + 'px', '--by': Math.round(y - b.top - b.height / 2 + (i % 2 ? 7 : -7) * far) + 'px', '--br': (LEAN[i % 6] * Math.min(1, 420 / b.width) * (wall ? 1.5 : 1)).toFixed(1) + 'deg', '--o': Math.round(b.left - o.left + b.width / 2) + 'px ' + Math.round(b.top - o.top + b.height / 2) + 'px', '--n': i };
       for (var n in set) k.style.setProperty(n, set[n]);
@@ -146,7 +147,7 @@
       if (!p.ends[0].isConnected || !p.ends[0].offsetParent || p.hold) return;
       var b = box(p), top = b.top, still = root.classList.contains('still');
       if (!p.tied) { if (top > innerHeight + 60) tie(p); }
-      else if (still || top + Math.min((b.bottom - top) / 2, innerHeight * 0.3) < innerHeight * (innerWidth > 820 ? 0.88 : 1)) free(p);
+      else if (still || top < innerHeight * (innerWidth > 820 && innerHeight > 500 ? 0.76 : 0.92)) free(p);
     });
   }
   // What is already in view when a page opens is shown as a pile for a moment.
@@ -191,7 +192,7 @@
     function parts(li) { return [li.querySelector('.toy'), li.querySelector('h3'), li.querySelector('small')]; }
     function measure() {
       if (!u.isConnected || !u.offsetWidth) return;
-      wide = innerWidth > 820;
+      wide = innerWidth > 820 && innerHeight > 500;
       var was = u.classList.contains('tied'); u.classList.remove('tied', 'loose'); u.classList.add('flat');
       lis.forEach(function (li) { li.style.height = ''; [li.firstElementChild].concat(parts(li)).forEach(function (e) { if (e) e.removeAttribute('style'); }); });
       var R = ring.getBoundingClientRect(), M = me.getBoundingClientRect();
@@ -253,7 +254,7 @@
       if (!u.isConnected || !u.offsetWidth) return;
       var b = ring.getBoundingClientRect(), stop = root.classList.contains('still');
       if (!tied && !stop && b.top > innerHeight + 60) { tied = true; u.classList.add('tied'); u.dispatchEvent(new Event('tied')); }
-      else if (tied && (stop || b.top + Math.min(b.height / 2, innerHeight * 0.3) < innerHeight * (wide ? 0.98 : 0.75))) free();
+      else if (tied && (stop || b.top + Math.min(b.height / 2, innerHeight * 0.3) < innerHeight * (wide ? 0.98 : 0.86))) free();
       if (!raf && goal() !== m) { last = performance.now(); raf = requestAnimationFrame(step); }
     }
     function free() { if (!tied) return; tied = false; u.classList.remove('tied'); u.dispatchEvent(new Event('burst')); }

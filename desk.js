@@ -111,7 +111,7 @@
 
   function mobile() { return w < 520; }
   // On narrow screens the tabs float along the bottom (styles.css).
-  function tabsBelow() { return window.innerWidth <= 820; }
+  function tabsBelow() { return window.innerWidth < 600 || window.innerWidth <= 820 && window.innerHeight > 500; }
 
   var hintState = '';
   function setHint() {
